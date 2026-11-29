@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FO Network KMZ & Excel Automation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-5xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="border-b border-slate-800 pb-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-bold text-amber-400">FO Network — KMZ & Excel Processor</h1>
+        <p class="text-sm text-slate-400 mt-1">Pembagian Kecamatan Otomatis, Segmen ID Unik & Rekap Data Kabel</p>
+      </div>
+      <div id="statusBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        Menunggu Upload File KMZ & Peta Kecamatan
+      </div>
+    </div>
+
+    <!-- Step 1: Upload File KMZ & File Kecamatan -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6 shadow-lg space-y-5">
+      <h2 class="text-base font-semibold text-white flex items-center gap-2">
+        <span class="bg-amber-500 text-slate-950 font-bold w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">1</span>
+        Upload Data Jaringan (KMZ) & Peta Batas Kecamatan
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Box Upload KMZ -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <label class="block text-sm font-semibold text-amber-400 mb-1">A. File KMZ / KML Existing</label>
+            <p class="text-xs text-slate-400 mb-3">Struktur folder, warna garis, dan posisi titik tidak akan diubah.</p>
+          </div>
+          <input type="file" id="kmzInput" accept=".kmz,.kml"
+            class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400 cursor-pointer bg-slate-900 border border-slate-700 rounded-lg" />
+        </div>
+
+        <!-- Box Upload Peta Kecamatan -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label class="block text-sm font-semibold text-sky-400">B. File Peta Kecamatan (.json / .geojson)</label>
+              <a href="https://gadm.org/download_country.html" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 border border-sky-500/40 transition">
+                Download Peta Kecamatan (GADM) ↗
+              </a>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">
+              Buka link di atas → pilih negara <strong>Indonesia</strong> → unduh <strong>GeoJSON (level 3)</strong>. File seluruh Indonesia maupun per provinsi bisa langsung dipakai.
+            </p>
+          </div>
+          <input type="file" id="mapInput" accept=".json,.geojson"
+            class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-500 file:text-slate-950 hover:file:bg-sky-400 cursor-pointer bg-slate-900 border border-slate-700 rounded-lg" />
+        </div>
+      </div>
+
+      <!-- Opsi Tambahan & Tombol Proses -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-slate-800/80">
+        <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <input type="checkbox" id="chkFilterFolderKabel" checked class="rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-amber-500" />
+          <span>Hanya proses garis di dalam folder <strong>Kabel / Backbone / Distribusi</strong> (abaikan garis non-kabel)</span>
+        </label>
+
+        <button id="btnProcess" disabled
+          class="px-6 py-2.5 rounded-lg font-bold text-sm bg-emerald-500 text-slate-950 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed transition whitespace-nowrap">
+          Proses & Cocokkan Data
+        </button>
+      </div>
+
+      <!-- Status Log -->
+      <div id="statusLog" class="hidden text-xs font-mono bg-slate-950 border border-slate-800 rounded-lg p-3 text-emerald-400"></div>
+    </div>
+
+    <!-- Step 2: 3 Pilihan Export -->
+    <div id="exportSection" class="hidden space-y-6">
+      <!-- Ringkasan Statistik -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Total Segmen Kabel</div>
+          <div id="statKabelCount" class="text-2xl font-bold text-amber-400 mt-1">0</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Total Panjang Kabel</div>
+          <div id="statKabelLength" class="text-2xl font-bold text-emerald-400 mt-1">0 m</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Cakupan Kecamatan</div>
+          <div id="statKecamatanCount" class="text-2xl font-bold text-sky-400 mt-1">0</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Total Semua Element KMZ</div>
+          <div id="statAllElements" class="text-2xl font-bold text-purple-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- 3 Pilihan Tombol Export -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-lg">
+        <h2 class="text-base font-semibold text-white mb-4 flex items-center gap-2">
+          <span class="bg-amber-500 text-slate-950 font-bold w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">2</span>
+          Pilih Format Export Data
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Pilihan 1 -->
+          <div class="bg-slate-950 border border-slate-800 hover:border-amber-500/60 rounded-xl p-5 flex flex-col justify-between transition">
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 mb-2">Pilihan 1</span>
+              <h3 class="font-bold text-white text-base">KMZ + Excel Per Kecamatan & Kode Unik</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Mengunduh <strong>file KMZ baru</strong> (susunan folder tetap utuh, nama kabel ditambah <code class="text-amber-300">(KODE-UNIK)</code>) sekaligus <strong>file Excel</strong> dengan urutan baris persis mengikuti KMZ + kolom Kecamatan & Core.
+              </p>
+            </div>
+            <button id="btnExport1" class="mt-5 w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
+              Download KMZ & Excel (Opsi 1)
+            </button>
+          </div>
+
+          <!-- Pilihan 2 -->
+          <div class="bg-slate-950 border border-slate-800 hover:border-emerald-500/60 rounded-xl p-5 flex flex-col justify-between transition">
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 mb-2">Pilihan 2</span>
+              <h3 class="font-bold text-white text-base">Excel Rekap Total Kabel & Panjang</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Export laporan ringkasan ke Excel berisi <strong>Total Jumlah Kabel</strong> dan <strong>Total Panjang (meter & km)</strong> per Kecamatan, lengkap dengan pemisahan Backbone vs Distribusi serta tab rekap per Jumlah Core.
+              </p>
+            </div>
+            <button id="btnExport2" class="mt-5 w-full py-2.5 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+              Download Excel Rekap (Opsi 2)
+            </button>
+          </div>
+
+          <!-- Pilihan 3 -->
+          <div class="bg-slate-950 border border-slate-800 hover:border-sky-500/60 rounded-xl p-5 flex flex-col justify-between transition">
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-300 mb-2">Pilihan 3</span>
+              <h3 class="font-bold text-white text-base">Excel All Data KMZ (Semua Element)</h3>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Mengekstrak <strong>seluruh isi KMZ</strong> tanpa filter—mencakup jalur kabel, ODC, ODP, Slack, Tiang, dan poligon—lengkap dengan pecahan hierarki folder, tipe geometri, kecamatan, koordinat Lat/Lon, dan deskripsi.
+              </p>
+            </div>
+            <button id="btnExport3" class="mt-5 w-full py-2.5 px-4 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+              Download All Elements (Opsi 3)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Preview -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-lg">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold text-white">Preview 15 Data Kabel Pertama (Urutan Sesuai KMZ)</h3>
+          <span class="text-xs text-slate-400">Anti double-count lintas kecamatan aktif</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-amber-500 text-slate-950 font-bold">
+                <th class="p-2 border border-slate-700">No</th>
+                <th class="p-2 border border-slate-700">Segmen ID</th>
+                <th class="p-2 border border-slate-700">Nama Segmen</th>
+                <th class="p-2 border border-slate-700">Kota/Kab</th>
+                <th class="p-2 border border-slate-700">Kecamatan</th>
+                <th class="p-2 border border-slate-700 text-right">Panjang (m)</th>
+                <th class="p-2 border border-slate-700 text-center">Core</th>
+                <th class="p-2 border border-slate-700">Folder KMZ</th>
+              </tr>
+            </thead>
+            <tbody id="previewTableBody" class="divide-y divide-slate-800 text-slate-300"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let regionFeatures = [];
+    let stateData = {
+      originalFileName: "Data_FO",
+      zipInstance: null,
+      kmlEntryName: "doc.kml",
+      xmlDoc: null,
+      cableRecords: [],
+      allRecords: []
+    };
+
+    const kmzInput = document.getElementById("kmzInput");
+    const mapInput = document.getElementById("mapInput");
+    const btnProcess = document.getElementById("btnProcess");
+    const statusLog = document.getElementById("statusLog");
+    const statusBadge = document.getElementById("statusBadge");
+
+    function setLog(msg, isError = false) {
+      statusLog.classList.remove("hidden", "text-emerald-400", "text-rose-400");
+      statusLog.classList.add(isError ? "text-rose-400" : "text-emerald-400");
+      statusLog.textContent = msg;
+    }
+
+    function updateReadyStatus() {
+      const hasKmz = kmzInput.files.length > 0;
+      const hasMap = regionFeatures.length > 0;
+      btnProcess.disabled = !(hasKmz && hasMap);
+
+      if (hasKmz && hasMap) {
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Siap Diproses (${regionFeatures.length.toLocaleString("id-ID")} Kecamatan Termuat)`;
+      } else if (hasMap) {
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400"></span> Peta Termuat (${regionFeatures.length.toLocaleString("id-ID")} Kecamatan) — Pilih File KMZ`;
+      } else if (hasKmz) {
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> KMZ Dipilih — Upload File Peta Kecamatan`;
+      }
+    }
+
+    kmzInput.addEventListener("change", updateReadyStatus);
+
+    // Load file GeoJSON batas kecamatan (support GADM Level 3 Indonesia maupun per provinsi)
+    mapInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      setLog("Memuat file peta batas kecamatan...");
+      await new Promise(r => setTimeout(r, 30));
+
+      try {
+        const text = await file.text();
+        const geojson = JSON.parse(text);
+        const features = geojson.features || [];
+
+        regionFeatures = features.map(f => {
+          const p = f.properties || {};
+          const prov = (p.NAME_1 || p.WADMPR || p.Provinsi || p.PROVINSI || "Indonesia").toString().trim();
+          const kab = (p.NAME_2 || p.WADMKK || p.Kota_Kab || p.Kabupaten || "-").toString().trim();
+          const kec = (p.NAME_3 || p.WADMKC || p.Kecamatan || "-").toString().trim();
+          return {
+            type: "Feature",
+            properties: { Area: prov, Kota_Kab: kab, Kecamatan: kec },
+            geometry: f.geometry,
+            bbox: turf.bbox(f)
+          };
+        });
+
+        updateReadyStatus();
+        setLog(`Peta berhasil dimuat: ${regionFeatures.length.toLocaleString("id-ID")} wilayah kecamatan siap dicocokkan.`);
+      } catch (err) {
+        regionFeatures = [];
+        updateReadyStatus();
+        setLog("Gagal membaca file GeoJSON peta kecamatan: " + err.message, true);
+      }
+    });
+
+    // Membuat singkatan bersih 3-4 huruf dari nama Kabupaten/Kota atau Kecamatan (tanpa embel-embel perusahaan)
+    function buatKodeWilayah(nama, targetLen = 4) {
+      let bersih = String(nama || "")
+        .toUpperCase()
+        .replace(/^(KOTA ADMINISTRASI|KABUPATEN|KOTA|KAB\.?)\s+/i, "")
+        .replace(/[^A-Z\s]/g, "")
+        .trim();
+
+      if (!bersih || bersih === "LUAR BATAS" || bersih === "TANPA KOORDINAT") return "OUT";
+
+      const kata = bersih.split(/\s+/);
+      if (kata.length === 1) {
+        return kata[0].slice(0, targetLen);
+      }
+      if (targetLen === 3) {
+        return (kata[0].slice(0, 2) + kata[1].slice(0, 1)).slice(0, 3);
+      }
+      return (kata[0].slice(0, 3) + kata[1].slice(0, 1)).slice(0, 4);
+    }
+
+    function parseCoordString(str) {
+      if (!str) return [];
+      return str.trim().split(/\s+/).map(token => {
+        const parts = token.split(",");
+        if (parts.length >= 2) {
+          const lon = parseFloat(parts[0]);
+          const lat = parseFloat(parts[1]);
+          if (!isNaN(lon) && !isNaN(lat)) return [lon, lat];
+        }
+        return null;
+      }).filter(Boolean);
+    }
+
+    function extractGeometriesFromPlacemark(pmNode) {
+      const points = [];
+      const lines = [];
+      const polygons = [];
+
+      const allNodes = pmNode.getElementsByTagName("*");
+      for (let i = 0; i < allNodes.length; i++) {
+        const el = allNodes[i];
+        const tag = el.localName;
+        if (tag === "Point") {
+          const cEl = Array.from(el.getElementsByTagName("*")).find(x => x.localName === "coordinates");
+          const pts = parseCoordString(cEl ? cEl.textContent : "");
+          if (pts.length > 0) points.push(pts[0]);
+        } else if (tag === "LineString") {
+          const cEl = Array.from(el.getElementsByTagName("*")).find(x => x.localName === "coordinates");
+          const pts = parseCoordString(cEl ? cEl.textContent : "");
+          if (pts.length >= 2) lines.push(pts);
+          else if (pts.length === 1) points.push(pts[0]);
+        } else if (tag === "Polygon") {
+          const outerEl = Array.from(el.getElementsByTagName("*")).find(x => x.localName === "outerBoundaryIs");
+          if (outerEl) {
+            const cEl = Array.from(outerEl.getElementsByTagName("*")).find(x => x.localName === "coordinates");
+            const pts = parseCoordString(cEl ? cEl.textContent : "");
+            if (pts.length >= 3) polygons.push(pts);
+          }
+        }
+      }
+
+      if (lines.length > 0) {
+        const turfGeom = lines.length === 1 ? turf.lineString(lines[0]) : turf.multiLineString(lines);
+        const flatCoords = lines.flat();
+        return { geomType: lines.length === 1 ? "LineString" : "MultiLineString", turfGeom, linesArray: lines, flatCoords };
+      }
+      if (points.length > 0) {
+        const turfGeom = points.length === 1 ? turf.point(points[0]) : turf.multiPoint(points);
+        return { geomType: points.length === 1 ? "Point" : "MultiPoint", turfGeom, linesArray: [], flatCoords: points };
+      }
+      if (polygons.length > 0) {
+        const turfGeom = turf.polygon([polygons[0]]);
+        return { geomType: "Polygon", turfGeom, linesArray: [], flatCoords: polygons[0] };
+      }
+      return null;
+    }
+
+    function bboxOverlap(b1, b2) {
+      return !(b2[0] > b1[2] || b2[2] < b1[0] || b2[1] > b1[3] || b2[3] < b1[1]);
+    }
+
+    // Pencocokan wilayah dominan (mencegah kabel lintas 2 kecamatan terhitung ganda)
+    function detectWilayahDominan(geomData) {
+      if (!geomData || regionFeatures.length === 0) {
+        return { Area: "-", Kota_Kab: "Luar Batas", Kecamatan: "Luar Batas" };
+      }
+
+      const { turfGeom, geomType, linesArray } = geomData;
+      const gBbox = turf.bbox(turfGeom);
+      const candidates = regionFeatures.filter(f => bboxOverlap(gBbox, f.bbox));
+
+      if (candidates.length === 0) {
+        return { Area: "-", Kota_Kab: "Luar Batas", Kecamatan: "Luar Batas" };
+      }
+
+      // Titik (Point / MultiPoint)
+      if (geomType === "Point" || geomType === "MultiPoint") {
+        const pt = geomType === "Point" ? turfGeom : turf.point(turfGeom.geometry.coordinates[0]);
+        for (const cand of candidates) {
+          if (turf.booleanPointInPolygon(pt, cand)) {
+            return cand.properties;
+          }
+        }
+        return { Area: "-", Kota_Kab: "Luar Batas", Kecamatan: "Luar Batas" };
+      }
+
+      // Garis / Poligon
+      const matching = candidates.filter(cand => {
+        try { return turf.booleanIntersects(turfGeom, cand); }
+        catch { return false; }
+      });
+
+      if (matching.length === 0) {
+        return { Area: "-", Kota_Kab: "Luar Batas", Kecamatan: "Luar Batas" };
+      }
+      if (matching.length === 1) {
+        return matching[0].properties;
+      }
+
+      // Jika melintasi >= 2 kecamatan, sampling titik sepanjang jalur untuk mencari kecamatan dengan porsi terpanjang
+      const scoreMap = new Map();
+      const parts = linesArray.length > 0 ? linesArray : [geomData.flatCoords];
+
+      for (const pts of parts) {
+        if (pts.length < 2) continue;
+        const linePart = turf.lineString(pts);
+        const lenKm = turf.length(linePart, { units: "kilometers" });
+        const steps = Math.min(Math.max(Math.ceil(lenKm * 25), 10), 80);
+
+        for (let i = 0; i <= steps; i++) {
+          const dist = (lenKm * i) / steps;
+          const samplePt = turf.along(linePart, dist, { units: "kilometers" });
+          for (const cand of matching) {
+            if (turf.booleanPointInPolygon(samplePt, cand)) {
+              scoreMap.set(cand, (scoreMap.get(cand) || 0) + 1);
+              break;
+            }
+          }
+        }
+      }
+
+      let bestCand = matching[0];
+      let bestScore = -1;
+      for (const [cand, score] of scoreMap.entries()) {
+        if (score > bestScore) {
+          bestScore = score;
+          bestCand = cand;
+        }
+      }
+      return bestCand.properties;
+    }
+
+    function parseFolderAttributes(folderStack, namaItem, deskripsi) {
+      const folderJoined = folderStack.join(" / ").toLowerCase();
+      const allText = `${folderJoined} ${namaItem} ${deskripsi}`.toLowerCase();
+
+      const isKabelFolder = ["kabel", "cable", "distribusi", "backbone", "feeder"].some(k => folderJoined.includes(k));
+
+      let jenisSegmen = "FO";
+      if (folderJoined.includes("backbone") || /\bbb\b/.test(folderJoined)) jenisSegmen = "BB";
+      else if (folderJoined.includes("distribusi") || /\bdist\b/.test(folderJoined)) jenisSegmen = "DIST";
+      else if (folderJoined.includes("feeder")) jenisSegmen = "FDR";
+
+      let jumlahCore = "";
+      for (let i = folderStack.length - 1; i >= 0; i--) {
+        const m = folderStack[i].match(/(\d+)\s*core/i);
+        if (m) { jumlahCore = parseInt(m[1], 10); break; }
+      }
+      if (jumlahCore === "") {
+        const mName = namaItem.match(/(\d+)\s*core/i);
+        if (mName) jumlahCore = parseInt(mName[1], 10);
+      }
+
+      let jenisInstalasi = "";
+      if (["tanah", "underground", "ug", "hdpe", "duct"].some(k => allText.includes(k))) {
+        jenisInstalasi = "Tanah";
+      } else if (["udara", "aerial", "adss", "fig8", "figure 8"].some(k => allText.includes(k))) {
+        jenisInstalasi = "Udara";
+      }
+
+      const sitePop = folderStack.find(f => /pop|bsc|sto|olt/i.test(f)) || "";
+      return { isKabelFolder, jenisSegmen, jumlahCore, jenisInstalasi, sitePop };
+    }
+
+    // Proses Utama
+    btnProcess.addEventListener("click", async () => {
+      const file = kmzInput.files[0];
+      if (!file || regionFeatures.length === 0) return;
+
+      btnProcess.disabled = true;
+      const filterFolderKabel = document.getElementById("chkFilterFolderKabel").checked;
+      setLog("Mengekstrak KMZ dan mencocokkan koordinat ke batas kecamatan...");
+      await new Promise(r => setTimeout(r, 40));
+
+      try {
+        const baseName = file.name.replace(/\.(kmz|kml)$/i, "");
+        stateData.originalFileName = baseName;
+
+        let kmlText = "";
+        if (file.name.toLowerCase().endsWith(".kmz")) {
+          const zip = await JSZip.loadAsync(file);
+          stateData.zipInstance = zip;
+          const kmlKey = Object.keys(zip.files).find(k => k.toLowerCase().endsWith(".kml"));
+          if (!kmlKey) throw new Error("File .kml tidak ditemukan di dalam KMZ.");
+          stateData.kmlEntryName = kmlKey;
+          kmlText = await zip.files[kmlKey].async("string");
+        } else {
+          stateData.zipInstance = null;
+          stateData.kmlEntryName = "doc.kml";
+          kmlText = await file.text();
+        }
+
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(kmlText, "text/xml");
+        stateData.xmlDoc = xmlDoc;
+
+        const allRecords = [];
+        const cableRecords = [];
+
+        function traverse(node, folderStack) {
+          if (!node || node.nodeType !== 1) return;
+          const tag = node.localName;
+
+          if (tag === "Folder" || tag === "Document") {
+            let folderName = null;
+            for (let i = 0; i < node.childNodes.length; i++) {
+              const ch = node.childNodes[i];
+              if (ch.nodeType === 1 && ch.localName === "name") {
+                folderName = ch.textContent.trim();
+                break;
+              }
+            }
+            const nextStack = (tag === "Folder" && folderName) ? [...folderStack, folderName] : folderStack;
+            for (let i = 0; i < node.childNodes.length; i++) {
+              traverse(node.childNodes[i], nextStack);
+            }
+          } else if (tag === "Placemark") {
+            let nameEl = null;
+            let descEl = null;
+            for (let i = 0; i < node.childNodes.length; i++) {
+              const ch = node.childNodes[i];
+              if (ch.nodeType === 1 && ch.localName === "name") nameEl = ch;
+              if (ch.nodeType === 1 && ch.localName === "description") descEl = ch;
+            }
+
+            const namaExisting = nameEl && nameEl.textContent ? nameEl.textContent.trim() : "Tanpa Nama";
+            const deskripsi = descEl && descEl.textContent ? descEl.textContent.trim() : "";
+            const geomData = extractGeometriesFromPlacemark(node);
+
+            const wilayah = detectWilayahDominan(geomData);
+            let panjangMeter = 0;
+            if (geomData && (geomData.geomType === "LineString" || geomData.geomType === "MultiLineString")) {
+              panjangMeter = Math.round(turf.length(geomData.turfGeom, { units: "meters" }));
+            }
+
+            const startCoord = geomData && geomData.flatCoords.length > 0 ? geomData.flatCoords[0] : ["", ""];
+            const endCoord = geomData && geomData.flatCoords.length > 1 ? geomData.flatCoords[geomData.flatCoords.length - 1] : startCoord;
+
+            const recAll = {
+              no: allRecords.length + 1,
+              folderStack: [...folderStack],
+              folderPath: folderStack.join(" / ") || "Root",
+              namaExisting,
+              geomType: geomData ? geomData.geomType : "None",
+              area: wilayah.Area,
+              kotaKab: wilayah.Kota_Kab,
+              kecamatan: wilayah.Kecamatan,
+              panjangMeter,
+              latStart: startCoord[1],
+              lonStart: startCoord[0],
+              latEnd: endCoord[1],
+              lonEnd: endCoord[0],
+              coordCount: geomData ? geomData.flatCoords.length : 0,
+              deskripsi,
+              rawCoords: geomData ? geomData.flatCoords.map(c => `${c[0]},${c[1]}`).join(" ") : ""
+            };
+            allRecords.push(recAll);
+
+            const isLine = geomData && (geomData.geomType === "LineString" || geomData.geomType === "MultiLineString");
+            const attr = parseFolderAttributes(folderStack, namaExisting, deskripsi);
+
+            if (isLine && (!filterFolderKabel || attr.isKabelFolder)) {
+              cableRecords.push({
+                no: cableRecords.length + 1,
+                pmNode: node,
+                nameEl,
+                namaExisting,
+                jenisSegmen: attr.jenisSegmen,
+                jumlahCore: attr.jumlahCore,
+                jenisInstalasi: attr.jenisInstalasi,
+                sitePop: attr.sitePop,
+                folderPath: recAll.folderPath,
+                area: wilayah.Area,
+                kotaKab: wilayah.Kota_Kab,
+                kecamatan: wilayah.Kecamatan,
+                panjangMeter,
+                segmenId: "",
+                namaBaruKmz: ""
+              });
+            }
+          } else {
+            for (let i = 0; i < node.childNodes.length; i++) {
+              traverse(node.childNodes[i], folderStack);
+            }
+          }
+        }
+
+        traverse(xmlDoc.documentElement, []);
+
+        // Generate Kode Unik Netral: KODEKAB-KODEKEC-JENIS-001 (contoh: DPS-DENB-DIST-001)
+        const counterMap = {};
+        for (const item of cableRecords) {
+          const kodeKab = buatKodeWilayah(item.kotaKab, 3);
+          const kodeKec = buatKodeWilayah(item.kecamatan, 4);
+          const prefix = `${kodeKab}-${kodeKec}-${item.jenisSegmen}`;
+          counterMap[prefix] = (counterMap[prefix] || 0) + 1;
+
+          const segmenId = `${prefix}-${String(counterMap[prefix]).padStart(3, "0")}`;
+          // Bersihkan kode unik lama jika file KMZ sudah pernah di-update sebelumnya
+          const namaBersih = item.namaExisting.replace(/\s*\([A-Z]{2,4}-[A-Z]{2,5}-[A-Z]+-\d+\)$/, "");
+          const namaBaru = `${namaBersih} (${segmenId})`;
+
+          item.segmenId = segmenId;
+          item.namaBaruKmz = namaBaru;
+        }
+
+        stateData.allRecords = allRecords;
+        stateData.cableRecords = cableRecords;
+
+        renderSummaryAndPreview();
+        document.getElementById("exportSection").classList.remove("hidden");
+        setLog(`Selesai! Ditemukan ${cableRecords.length.toLocaleString("id-ID")} segmen kabel dari total ${allRecords.length.toLocaleString("id-ID")} element KMZ.`);
+      } catch (err) {
+        setLog("Terjadi kesalahan saat memproses file: " + err.message, true);
+      } finally {
+        btnProcess.disabled = false;
+      }
+    });
+
+    function renderSummaryAndPreview() {
+      const cables = stateData.cableRecords;
+      const totalMeters = cables.reduce((acc, c) => acc + c.panjangMeter, 0);
+      const uniqueKec = new Set(cables.map(c => `${c.kotaKab}|${c.kecamatan}`));
+
+      document.getElementById("statKabelCount").textContent = cables.length.toLocaleString("id-ID");
+      document.getElementById("statKabelLength").textContent = `${totalMeters.toLocaleString("id-ID")} m`;
+      document.getElementById("statKecamatanCount").textContent = uniqueKec.size;
+      document.getElementById("statAllElements").textContent = stateData.allRecords.length.toLocaleString("id-ID");
+
+      const tbody = document.getElementById("previewTableBody");
+      tbody.innerHTML = cables.slice(0, 15).map(c => `
+        <tr class="hover:bg-slate-800/60">
+          <td class="p-2 border border-slate-800">${c.no}</td>
+          <td class="p-2 border border-slate-800 font-mono text-amber-300 font-semibold">${c.segmenId}</td>
+          <td class="p-2 border border-slate-800">${escapeHtml(c.namaExisting)}</td>
+          <td class="p-2 border border-slate-800">${escapeHtml(c.kotaKab)}</td>
+          <td class="p-2 border border-slate-800 text-emerald-300">${escapeHtml(c.kecamatan)}</td>
+          <td class="p-2 border border-slate-800 text-right">${c.panjangMeter.toLocaleString("id-ID")}</td>
+          <td class="p-2 border border-slate-800 text-center">${c.jumlahCore || "-"}</td>
+          <td class="p-2 border border-slate-800 text-slate-400">${escapeHtml(c.folderPath)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function saveWorkbook(sheets, filename) {
+      const wb = XLSX.utils.book_new();
+      for (const { name, rows } of sheets) {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        if (rows.length > 0) {
+          const keys = Object.keys(rows[0]);
+          ws["!cols"] = keys.map(k => ({
+            wch: Math.min(Math.max(k.length + 4, ...rows.slice(0, 100).map(r => String(r[k] ?? "").length + 3)), 45)
+          }));
+        }
+        XLSX.utils.book_append_sheet(wb, ws, name.slice(0, 31));
+      }
+      XLSX.writeFile(wb, filename);
+    }
+
+    // ==========================================
+    // EXPORT OPSI 1: KMZ + EXCEL PER KECAMATAN & KODE UNIK
+    // ==========================================
+    document.getElementById("btnExport1").addEventListener("click", async () => {
+      const cables = stateData.cableRecords;
+      if (cables.length === 0) return alert("Tidak ada data kabel yang ditemukan.");
+
+      for (const item of cables) {
+        if (item.nameEl) {
+          item.nameEl.textContent = item.namaBaruKmz;
+        } else {
+          const newNameEl = stateData.xmlDoc.createElementNS(item.pmNode.namespaceURI, "name");
+          newNameEl.textContent = item.namaBaruKmz;
+          item.pmNode.insertBefore(newNameEl, item.pmNode.firstChild);
+        }
+      }
+
+      const serializer = new XMLSerializer();
+      const updatedKmlStr = serializer.serializeToString(stateData.xmlDoc);
+
+      const outZip = new JSZip();
+      if (stateData.zipInstance) {
+        for (const [entryName, zipObj] of Object.entries(stateData.zipInstance.files)) {
+          if (zipObj.dir) continue;
+          if (entryName === stateData.kmlEntryName) {
+            outZip.file(entryName, updatedKmlStr);
+          } else {
+            const binData = await zipObj.async("uint8array");
+            outZip.file(entryName, binData);
+          }
+        }
+      } else {
+        outZip.file("doc.kml", updatedKmlStr);
+      }
+
+      const kmzBlob = await outZip.generateAsync({ type: "blob", compression: "DEFLATE" });
+      triggerDownload(kmzBlob, `${stateData.originalFileName}_UPDATED.kmz`);
+
+      const excelRows = cables.map(c => ({
+        "No": c.no,
+        "Area": c.area,
+        "Segmen ID": c.segmenId,
+        "Nama Segmen": c.namaExisting,
+        "Nama Jalan": c.namaExisting,
+        "Kota/Kab": c.kotaKab,
+        "Kecamatan": c.kecamatan,
+        "Panjang (m)": c.panjangMeter,
+        "Kabel tanah / Kabel Udara": c.jenisInstalasi,
+        "Jumlah Core": c.jumlahCore,
+        "POP / Site": c.sitePop,
+        "Folder KMZ": c.folderPath
+      }));
+
+      saveWorkbook([{ name: "Data_Segmen_Kabel", rows: excelRows }], `${stateData.originalFileName}_Per_Kecamatan.xlsx`);
+    });
+
+    // ==========================================
+    // EXPORT OPSI 2: EXCEL REKAP TOTAL KABEL & PANJANG
+    // ==========================================
+    document.getElementById("btnExport2").addEventListener("click", () => {
+      const cables = stateData.cableRecords;
+      if (cables.length === 0) return alert("Tidak ada data kabel yang ditemukan.");
+
+      const mapWilayah = new Map();
+      for (const c of cables) {
+        const key = `${c.area}|||${c.kotaKab}|||${c.kecamatan}`;
+        if (!mapWilayah.has(key)) {
+          mapWilayah.set(key, {
+            area: c.area,
+            kotaKab: c.kotaKab,
+            kecamatan: c.kecamatan,
+            totalKabel: 0,
+            totalPanjang: 0,
+            jmlBB: 0,
+            panjangBB: 0,
+            jmlDist: 0,
+            panjangDist: 0
+          });
+        }
+        const agg = mapWilayah.get(key);
+        agg.totalKabel += 1;
+        agg.totalPanjang += c.panjangMeter;
+        if (c.jenisSegmen === "BB") {
+          agg.jmlBB += 1;
+          agg.panjangBB += c.panjangMeter;
+        } else if (c.jenisSegmen === "DIST") {
+          agg.jmlDist += 1;
+          agg.panjangDist += c.panjangMeter;
+        }
+      }
+
+      const sortedWilayah = Array.from(mapWilayah.values()).sort((a, b) =>
+        a.area.localeCompare(b.area) || a.kotaKab.localeCompare(b.kotaKab) || a.kecamatan.localeCompare(b.kecamatan)
+      );
+
+      const rowsWilayah = sortedWilayah.map((w, idx) => ({
+        "No": idx + 1,
+        "Area": w.area,
+        "Kota/Kab": w.kotaKab,
+        "Kecamatan": w.kecamatan,
+        "Total Jumlah Kabel": w.totalKabel,
+        "Total Panjang (m)": w.totalPanjang,
+        "Total Panjang (km)": Number((w.totalPanjang / 1000).toFixed(2)),
+        "Kabel Backbone (Jml)": w.jmlBB,
+        "Panjang Backbone (m)": w.panjangBB,
+        "Kabel Distribusi (Jml)": w.jmlDist,
+        "Panjang Distribusi (m)": w.panjangDist
+      }));
+
+      rowsWilayah.push({
+        "No": "",
+        "Area": "GRAND TOTAL",
+        "Kota/Kab": "-",
+        "Kecamatan": "-",
+        "Total Jumlah Kabel": sortedWilayah.reduce((s, x) => s + x.totalKabel, 0),
+        "Total Panjang (m)": sortedWilayah.reduce((s, x) => s + x.totalPanjang, 0),
+        "Total Panjang (km)": Number((sortedWilayah.reduce((s, x) => s + x.totalPanjang, 0) / 1000).toFixed(2)),
+        "Kabel Backbone (Jml)": sortedWilayah.reduce((s, x) => s + x.jmlBB, 0),
+        "Panjang Backbone (m)": sortedWilayah.reduce((s, x) => s + x.panjangBB, 0),
+        "Kabel Distribusi (Jml)": sortedWilayah.reduce((s, x) => s + x.jmlDist, 0),
+        "Panjang Distribusi (m)": sortedWilayah.reduce((s, x) => s + x.panjangDist, 0)
+      });
+
+      const mapCore = new Map();
+      for (const c of cables) {
+        const coreLabel = c.jumlahCore ? `${c.jumlahCore} Core` : "Tidak Terdeteksi";
+        const key = `${c.kotaKab}|||${c.kecamatan}|||${c.jenisSegmen}|||${coreLabel}`;
+        if (!mapCore.has(key)) {
+          mapCore.set(key, {
+            kotaKab: c.kotaKab,
+            kecamatan: c.kecamatan,
+            jenis: c.jenisSegmen,
+            core: coreLabel,
+            jml: 0,
+            panjang: 0
+          });
+        }
+        const agg = mapCore.get(key);
+        agg.jml += 1;
+        agg.panjang += c.panjangMeter;
+      }
+
+      const rowsCore = Array.from(mapCore.values())
+        .sort((a, b) => a.kotaKab.localeCompare(b.kotaKab) || a.kecamatan.localeCompare(b.kecamatan) || a.jenis.localeCompare(b.jenis))
+        .map((r, idx) => ({
+          "No": idx + 1,
+          "Kota/Kab": r.kotaKab,
+          "Kecamatan": r.kecamatan,
+          "Jenis Jaringan": r.jenis,
+          "Kapasitas Core": r.core,
+          "Jumlah Kabel": r.jml,
+          "Total Panjang (m)": r.panjang,
+          "Total Panjang (km)": Number((r.panjang / 1000).toFixed(2))
+        }));
+
+      saveWorkbook(
+        [
+          { name: "Rekap_Per_Kecamatan", rows: rowsWilayah },
+          { name: "Rekap_Per_Core", rows: rowsCore }
+        ],
+        `${stateData.originalFileName}_Rekap_Total.xlsx`
+      );
+    });
+
+    // ==========================================
+    // EXPORT OPSI 3: ALL DATA KMZ LENGKAP SEMUA ELEMENT
+    // ==========================================
+    document.getElementById("btnExport3").addEventListener("click", () => {
+      const all = stateData.allRecords;
+      if (all.length === 0) return alert("Tidak ada data element di dalam KMZ.");
+
+      const rowsAll = all.map(r => ({
+        "No": r.no,
+        "Folder_Lengkap": r.folderPath,
+        "Folder_Level_1": r.folderStack[0] || "",
+        "Folder_Level_2": r.folderStack[1] || "",
+        "Folder_Level_3": r.folderStack[2] || "",
+        "Folder_Level_4": r.folderStack[3] || "",
+        "Folder_Level_5": r.folderStack[4] || "",
+        "Nama_Element": r.namaExisting,
+        "Tipe_Geometri": r.geomType,
+        "Area": r.area,
+        "Kota/Kab": r.kotaKab,
+        "Kecamatan": r.kecamatan,
+        "Panjang (m)": r.panjangMeter,
+        "Latitude_Awal": r.latStart,
+        "Longitude_Awal": r.lonStart,
+        "Latitude_Akhir": r.latEnd,
+        "Longitude_Akhir": r.lonEnd,
+        "Jumlah_Titik_Koordinat": r.coordCount,
+        "Deskripsi": r.deskripsi,
+        "Koordinat_Raw": r.rawCoords
+      }));
+
+      saveWorkbook([{ name: "All_Elements_KMZ", rows: rowsAll }], `${stateData.originalFileName}_ALL_ELEMENTS.xlsx`);
+    });
+  </script>
+</body>
+</html>
