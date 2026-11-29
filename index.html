@@ -10,21 +10,21 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
-  <div class="max-w-5xl mx-auto px-4 py-8">
+  <div class="max-w-5xl mx-auto px-4 py-8 space-y-6">
     <!-- Header -->
-    <div class="border-b border-slate-800 pb-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div class="border-b border-slate-800 pb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h1 class="text-2xl font-bold text-amber-400">FO Network — KMZ & Excel Processor</h1>
         <p class="text-sm text-slate-400 mt-1">Pembagian Kecamatan Otomatis, Segmen ID Unik & Rekap Data Kabel</p>
       </div>
       <div id="statusBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-slate-300 border border-slate-700">
         <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-        Menunggu Upload File KMZ & Peta Kecamatan
+        Menunggu Upload File KMZ
       </div>
     </div>
 
     <!-- Step 1: Upload File KMZ & File Kecamatan -->
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6 shadow-lg space-y-5">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-lg space-y-5">
       <h2 class="text-base font-semibold text-white flex items-center gap-2">
         <span class="bg-amber-500 text-slate-950 font-bold w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">1</span>
         Upload Data Jaringan (KMZ) & Peta Batas Kecamatan
@@ -34,7 +34,7 @@
         <!-- Box Upload KMZ -->
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
           <div>
-            <label class="block text-sm font-semibold text-amber-400 mb-1">A. File KMZ / KML Existing</label>
+            <label class="block text-sm font-semibold text-amber-400 mb-1">A. File KMZ / KML Existing (Wajib)</label>
             <p class="text-xs text-slate-400 mb-3">Struktur folder, warna garis, dan posisi titik tidak akan diubah.</p>
           </div>
           <input type="file" id="kmzInput" accept=".kmz,.kml"
@@ -47,12 +47,12 @@
             <div class="flex items-center justify-between gap-2 mb-1">
               <label class="block text-sm font-semibold text-sky-400">B. File Peta Kecamatan (.json / .geojson)</label>
               <a href="https://gadm.org/download_country.html" target="_blank" rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 border border-sky-500/40 transition">
+                class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 border border-sky-500/40 transition whitespace-nowrap">
                 Download Peta Kecamatan (GADM) ↗
               </a>
             </div>
             <p class="text-xs text-slate-400 mb-3">
-              Buka link di atas → pilih negara <strong>Indonesia</strong> → unduh <strong>GeoJSON (level 3)</strong>. File seluruh Indonesia maupun per provinsi bisa langsung dipakai.
+              Wajib untuk <strong>Pilihan 1 & 2</strong>. Buka link di atas → pilih <strong>Indonesia</strong> → unduh <strong>GeoJSON (level 3)</strong>.
             </p>
           </div>
           <input type="file" id="mapInput" accept=".json,.geojson"
@@ -77,103 +77,106 @@
       <div id="statusLog" class="hidden text-xs font-mono bg-slate-950 border border-slate-800 rounded-lg p-3 text-emerald-400"></div>
     </div>
 
-    <!-- Step 2: 3 Pilihan Export -->
-    <div id="exportSection" class="hidden space-y-6">
-      <!-- Ringkasan Statistik -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-          <div class="text-xs text-slate-400">Total Segmen Kabel</div>
-          <div id="statKabelCount" class="text-2xl font-bold text-amber-400 mt-1">0</div>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-          <div class="text-xs text-slate-400">Total Panjang Kabel</div>
-          <div id="statKabelLength" class="text-2xl font-bold text-emerald-400 mt-1">0 m</div>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-          <div class="text-xs text-slate-400">Cakupan Kecamatan</div>
-          <div id="statKecamatanCount" class="text-2xl font-bold text-sky-400 mt-1">0</div>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-          <div class="text-xs text-slate-400">Total Semua Element KMZ</div>
-          <div id="statAllElements" class="text-2xl font-bold text-purple-400 mt-1">0</div>
-        </div>
+    <!-- Ringkasan Statistik (Muncul Setelah Proses) -->
+    <div id="statsGrid" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Total Segmen Kabel</div>
+        <div id="statKabelCount" class="text-2xl font-bold text-amber-400 mt-1">0</div>
       </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Total Panjang Kabel</div>
+        <div id="statKabelLength" class="text-2xl font-bold text-emerald-400 mt-1">0 m</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Cakupan Kecamatan</div>
+        <div id="statKecamatanCount" class="text-2xl font-bold text-sky-400 mt-1">0</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Total Semua Element KMZ</div>
+        <div id="statAllElements" class="text-2xl font-bold text-purple-400 mt-1">0</div>
+      </div>
+    </div>
 
-      <!-- 3 Pilihan Tombol Export -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-lg">
-        <h2 class="text-base font-semibold text-white mb-4 flex items-center gap-2">
+    <!-- Step 2: 3 Pilihan Export (Langsung Tampil Sejak Awal) -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-lg">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <h2 class="text-base font-semibold text-white flex items-center gap-2">
           <span class="bg-amber-500 text-slate-950 font-bold w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">2</span>
           Pilih Format Export Data
         </h2>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Pilihan 1 -->
-          <div class="bg-slate-950 border border-slate-800 hover:border-amber-500/60 rounded-xl p-5 flex flex-col justify-between transition">
-            <div>
-              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 mb-2">Pilihan 1</span>
-              <h3 class="font-bold text-white text-base">KMZ + Excel Per Kecamatan & Kode Unik</h3>
-              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
-                Mengunduh <strong>file KMZ baru</strong> (susunan folder tetap utuh, nama kabel ditambah <code class="text-amber-300">(KODE-UNIK)</code>) sekaligus <strong>file Excel</strong> dengan urutan baris persis mengikuti KMZ + kolom Kecamatan & Core.
-              </p>
-            </div>
-            <button id="btnExport1" class="mt-5 w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
-              Download KMZ & Excel (Opsi 1)
-            </button>
-          </div>
-
-          <!-- Pilihan 2 -->
-          <div class="bg-slate-950 border border-slate-800 hover:border-emerald-500/60 rounded-xl p-5 flex flex-col justify-between transition">
-            <div>
-              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 mb-2">Pilihan 2</span>
-              <h3 class="font-bold text-white text-base">Excel Rekap Total Kabel & Panjang</h3>
-              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
-                Export laporan ringkasan ke Excel berisi <strong>Total Jumlah Kabel</strong> dan <strong>Total Panjang (meter & km)</strong> per Kecamatan, lengkap dengan pemisahan Backbone vs Distribusi serta tab rekap per Jumlah Core.
-              </p>
-            </div>
-            <button id="btnExport2" class="mt-5 w-full py-2.5 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
-              Download Excel Rekap (Opsi 2)
-            </button>
-          </div>
-
-          <!-- Pilihan 3 -->
-          <div class="bg-slate-950 border border-slate-800 hover:border-sky-500/60 rounded-xl p-5 flex flex-col justify-between transition">
-            <div>
-              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-300 mb-2">Pilihan 3</span>
-              <h3 class="font-bold text-white text-base">Excel All Data KMZ (Semua Element)</h3>
-              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
-                Mengekstrak <strong>seluruh isi KMZ</strong> tanpa filter—mencakup jalur kabel, ODC, ODP, Slack, Tiang, dan poligon—lengkap dengan pecahan hierarki folder, tipe geometri, kecamatan, koordinat Lat/Lon, dan deskripsi.
-              </p>
-            </div>
-            <button id="btnExport3" class="mt-5 w-full py-2.5 px-4 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
-              Download All Elements (Opsi 3)
-            </button>
-          </div>
-        </div>
+        <span id="exportHint" class="text-xs text-slate-400">Upload file di atas lalu klik <strong>Proses & Cocokkan Data</strong> untuk mengaktifkan tombol</span>
       </div>
 
-      <!-- Tabel Preview -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-lg">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-semibold text-white">Preview 15 Data Kabel Pertama (Urutan Sesuai KMZ)</h3>
-          <span class="text-xs text-slate-400">Anti double-count lintas kecamatan aktif</span>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Pilihan 1 -->
+        <div class="bg-slate-950 border border-slate-800 hover:border-amber-500/60 rounded-xl p-5 flex flex-col justify-between transition">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 mb-2">Pilihan 1</span>
+            <h3 class="font-bold text-white text-base">KMZ + Excel Per Kecamatan & Kode Unik</h3>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+              Mengunduh <strong>file KMZ baru</strong> (susunan folder tetap utuh, nama kabel ditambah <code class="text-amber-300">(KODE-UNIK)</code>) sekaligus <strong>file Excel</strong> dengan urutan baris persis mengikuti KMZ + kolom Kecamatan & Core.
+            </p>
+          </div>
+          <button id="btnExport1" disabled
+            class="mt-5 w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-35 disabled:cursor-not-allowed text-slate-950 font-bold text-xs transition">
+            Download KMZ & Excel (Opsi 1)
+          </button>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-amber-500 text-slate-950 font-bold">
-                <th class="p-2 border border-slate-700">No</th>
-                <th class="p-2 border border-slate-700">Segmen ID</th>
-                <th class="p-2 border border-slate-700">Nama Segmen</th>
-                <th class="p-2 border border-slate-700">Kota/Kab</th>
-                <th class="p-2 border border-slate-700">Kecamatan</th>
-                <th class="p-2 border border-slate-700 text-right">Panjang (m)</th>
-                <th class="p-2 border border-slate-700 text-center">Core</th>
-                <th class="p-2 border border-slate-700">Folder KMZ</th>
-              </tr>
-            </thead>
-            <tbody id="previewTableBody" class="divide-y divide-slate-800 text-slate-300"></tbody>
-          </table>
+
+        <!-- Pilihan 2 -->
+        <div class="bg-slate-950 border border-slate-800 hover:border-emerald-500/60 rounded-xl p-5 flex flex-col justify-between transition">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 mb-2">Pilihan 2</span>
+            <h3 class="font-bold text-white text-base">Excel Rekap Total Kabel & Panjang</h3>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+              Export laporan ringkasan ke Excel berisi <strong>Total Jumlah Kabel</strong> dan <strong>Total Panjang (meter & km)</strong> per Kecamatan, lengkap dengan pemisahan Backbone vs Distribusi serta tab rekap per Jumlah Core.
+            </p>
+          </div>
+          <button id="btnExport2" disabled
+            class="mt-5 w-full py-2.5 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-35 disabled:cursor-not-allowed text-slate-950 font-bold text-xs transition">
+            Download Excel Rekap (Opsi 2)
+          </button>
         </div>
+
+        <!-- Pilihan 3 -->
+        <div class="bg-slate-950 border border-slate-800 hover:border-sky-500/60 rounded-xl p-5 flex flex-col justify-between transition">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-300 mb-2">Pilihan 3</span>
+            <h3 class="font-bold text-white text-base">Excel All Data KMZ (Semua Element)</h3>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+              Mengekstrak <strong>seluruh isi KMZ</strong> tanpa filter—mencakup jalur kabel, ODC, ODP, Slack, Tiang, dan poligon—lengkap dengan pecahan hierarki folder, tipe geometri, kecamatan, koordinat Lat/Lon, dan deskripsi.
+            </p>
+          </div>
+          <button id="btnExport3" disabled
+            class="mt-5 w-full py-2.5 px-4 rounded-lg bg-sky-500 hover:bg-sky-400 disabled:opacity-35 disabled:cursor-not-allowed text-slate-950 font-bold text-xs transition">
+            Download All Elements (Opsi 3)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabel Preview (Muncul Setelah Proses) -->
+    <div id="previewSection" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-lg">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-semibold text-white">Preview 15 Data Kabel Pertama (Urutan Sesuai KMZ)</h3>
+        <span class="text-xs text-slate-400">Anti double-count lintas kecamatan aktif</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-amber-500 text-slate-950 font-bold">
+              <th class="p-2 border border-slate-700">No</th>
+              <th class="p-2 border border-slate-700">Segmen ID</th>
+              <th class="p-2 border border-slate-700">Nama Segmen</th>
+              <th class="p-2 border border-slate-700">Kota/Kab</th>
+              <th class="p-2 border border-slate-700">Kecamatan</th>
+              <th class="p-2 border border-slate-700 text-right">Panjang (m)</th>
+              <th class="p-2 border border-slate-700 text-center">Core</th>
+              <th class="p-2 border border-slate-700">Folder KMZ</th>
+            </tr>
+          </thead>
+          <tbody id="previewTableBody" class="divide-y divide-slate-800 text-slate-300"></tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -204,20 +207,21 @@
     function updateReadyStatus() {
       const hasKmz = kmzInput.files.length > 0;
       const hasMap = regionFeatures.length > 0;
-      btnProcess.disabled = !(hasKmz && hasMap);
+      btnProcess.disabled = !hasKmz;
 
       if (hasKmz && hasMap) {
         statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Siap Diproses (${regionFeatures.length.toLocaleString("id-ID")} Kecamatan Termuat)`;
-      } else if (hasMap) {
+      } else if (hasKmz && !hasMap) {
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> KMZ Dipilih (Peta Kecamatan Opsional untuk Opsi 3)`;
+      } else if (!hasKmz && hasMap) {
         statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400"></span> Peta Termuat (${regionFeatures.length.toLocaleString("id-ID")} Kecamatan) — Pilih File KMZ`;
-      } else if (hasKmz) {
-        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> KMZ Dipilih — Upload File Peta Kecamatan`;
+      } else {
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Menunggu Upload File KMZ`;
       }
     }
 
     kmzInput.addEventListener("change", updateReadyStatus);
 
-    // Load file GeoJSON batas kecamatan (support GADM Level 3 Indonesia maupun per provinsi)
     mapInput.addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -251,7 +255,6 @@
       }
     });
 
-    // Membuat singkatan bersih 3-4 huruf dari nama Kabupaten/Kota atau Kecamatan (tanpa embel-embel perusahaan)
     function buatKodeWilayah(nama, targetLen = 4) {
       let bersih = String(nama || "")
         .toUpperCase()
@@ -259,15 +262,11 @@
         .replace(/[^A-Z\s]/g, "")
         .trim();
 
-      if (!bersih || bersih === "LUAR BATAS" || bersih === "TANPA KOORDINAT") return "OUT";
+      if (!bersih || bersih === "LUAR BATAS" || bersih === "BELUM UPLOAD PETA") return "GEN";
 
       const kata = bersih.split(/\s+/);
-      if (kata.length === 1) {
-        return kata[0].slice(0, targetLen);
-      }
-      if (targetLen === 3) {
-        return (kata[0].slice(0, 2) + kata[1].slice(0, 1)).slice(0, 3);
-      }
+      if (kata.length === 1) return kata[0].slice(0, targetLen);
+      if (targetLen === 3) return (kata[0].slice(0, 2) + kata[1].slice(0, 1)).slice(0, 3);
       return (kata[0].slice(0, 3) + kata[1].slice(0, 1)).slice(0, 4);
     }
 
@@ -332,10 +331,12 @@
       return !(b2[0] > b1[2] || b2[2] < b1[0] || b2[1] > b1[3] || b2[3] < b1[1]);
     }
 
-    // Pencocokan wilayah dominan (mencegah kabel lintas 2 kecamatan terhitung ganda)
     function detectWilayahDominan(geomData) {
-      if (!geomData || regionFeatures.length === 0) {
-        return { Area: "-", Kota_Kab: "Luar Batas", Kecamatan: "Luar Batas" };
+      if (!geomData) {
+        return { Area: "-", Kota_Kab: "Tanpa Koordinat", Kecamatan: "Tanpa Koordinat" };
+      }
+      if (regionFeatures.length === 0) {
+        return { Area: "-", Kota_Kab: "Belum Upload Peta", Kecamatan: "Belum Upload Peta" };
       }
 
       const { turfGeom, geomType, linesArray } = geomData;
@@ -346,31 +347,22 @@
         return { Area: "-", Kota_Kab: "Luar Batas", Kecamatan: "Luar Batas" };
       }
 
-      // Titik (Point / MultiPoint)
       if (geomType === "Point" || geomType === "MultiPoint") {
         const pt = geomType === "Point" ? turfGeom : turf.point(turfGeom.geometry.coordinates[0]);
         for (const cand of candidates) {
-          if (turf.booleanPointInPolygon(pt, cand)) {
-            return cand.properties;
-          }
+          if (turf.booleanPointInPolygon(pt, cand)) return cand.properties;
         }
         return { Area: "-", Kota_Kab: "Luar Batas", Kecamatan: "Luar Batas" };
       }
 
-      // Garis / Poligon
       const matching = candidates.filter(cand => {
         try { return turf.booleanIntersects(turfGeom, cand); }
         catch { return false; }
       });
 
-      if (matching.length === 0) {
-        return { Area: "-", Kota_Kab: "Luar Batas", Kecamatan: "Luar Batas" };
-      }
-      if (matching.length === 1) {
-        return matching[0].properties;
-      }
+      if (matching.length === 0) return { Area: "-", Kota_Kab: "Luar Batas", Kecamatan: "Luar Batas" };
+      if (matching.length === 1) return matching[0].properties;
 
-      // Jika melintasi >= 2 kecamatan, sampling titik sepanjang jalur untuk mencari kecamatan dengan porsi terpanjang
       const scoreMap = new Map();
       const parts = linesArray.length > 0 ? linesArray : [geomData.flatCoords];
 
@@ -435,14 +427,13 @@
       return { isKabelFolder, jenisSegmen, jumlahCore, jenisInstalasi, sitePop };
     }
 
-    // Proses Utama
     btnProcess.addEventListener("click", async () => {
       const file = kmzInput.files[0];
-      if (!file || regionFeatures.length === 0) return;
+      if (!file) return;
 
       btnProcess.disabled = true;
       const filterFolderKabel = document.getElementById("chkFilterFolderKabel").checked;
-      setLog("Mengekstrak KMZ dan mencocokkan koordinat ke batas kecamatan...");
+      setLog("Mengekstrak KMZ dan menganalisa seluruh data...");
       await new Promise(r => setTimeout(r, 40));
 
       try {
@@ -560,7 +551,6 @@
 
         traverse(xmlDoc.documentElement, []);
 
-        // Generate Kode Unik Netral: KODEKAB-KODEKEC-JENIS-001 (contoh: DPS-DENB-DIST-001)
         const counterMap = {};
         for (const item of cableRecords) {
           const kodeKab = buatKodeWilayah(item.kotaKab, 3);
@@ -569,7 +559,6 @@
           counterMap[prefix] = (counterMap[prefix] || 0) + 1;
 
           const segmenId = `${prefix}-${String(counterMap[prefix]).padStart(3, "0")}`;
-          // Bersihkan kode unik lama jika file KMZ sudah pernah di-update sebelumnya
           const namaBersih = item.namaExisting.replace(/\s*\([A-Z]{2,4}-[A-Z]{2,5}-[A-Z]+-\d+\)$/, "");
           const namaBaru = `${namaBersih} (${segmenId})`;
 
@@ -580,9 +569,18 @@
         stateData.allRecords = allRecords;
         stateData.cableRecords = cableRecords;
 
+        // Aktifkan ketiga tombol export
+        document.getElementById("btnExport1").disabled = false;
+        document.getElementById("btnExport2").disabled = false;
+        document.getElementById("btnExport3").disabled = false;
+        document.getElementById("exportHint").innerHTML = `<span class="text-emerald-400 font-semibold">Data siap! Silakan pilih salah satu format export di bawah.</span>`;
+
         renderSummaryAndPreview();
-        document.getElementById("exportSection").classList.remove("hidden");
-        setLog(`Selesai! Ditemukan ${cableRecords.length.toLocaleString("id-ID")} segmen kabel dari total ${allRecords.length.toLocaleString("id-ID")} element KMZ.`);
+        document.getElementById("statsGrid").classList.remove("hidden");
+        document.getElementById("previewSection").classList.remove("hidden");
+
+        const mapNote = regionFeatures.length === 0 ? " (Catatan: Peta Kecamatan belum di-upload, wilayah ditandai 'Belum Upload Peta')" : "";
+        setLog(`Selesai! Ditemukan ${cableRecords.length.toLocaleString("id-ID")} segmen kabel dari total ${allRecords.length.toLocaleString("id-ID")} element KMZ.${mapNote}`);
       } catch (err) {
         setLog("Terjadi kesalahan saat memproses file: " + err.message, true);
       } finally {
@@ -597,7 +595,7 @@
 
       document.getElementById("statKabelCount").textContent = cables.length.toLocaleString("id-ID");
       document.getElementById("statKabelLength").textContent = `${totalMeters.toLocaleString("id-ID")} m`;
-      document.getElementById("statKecamatanCount").textContent = uniqueKec.size;
+      document.getElementById("statKecamatanCount").textContent = regionFeatures.length > 0 ? uniqueKec.size : "-";
       document.getElementById("statAllElements").textContent = stateData.allRecords.length.toLocaleString("id-ID");
 
       const tbody = document.getElementById("previewTableBody");
@@ -649,6 +647,9 @@
     // EXPORT OPSI 1: KMZ + EXCEL PER KECAMATAN & KODE UNIK
     // ==========================================
     document.getElementById("btnExport1").addEventListener("click", async () => {
+      if (regionFeatures.length === 0) {
+        return alert("Silakan upload File Peta Kecamatan (Langkah 1B) terlebih dahulu dan klik 'Proses & Cocokkan Data' agar pembagian Kecamatan & Kode Unik wilayah terisi.");
+      }
       const cables = stateData.cableRecords;
       if (cables.length === 0) return alert("Tidak ada data kabel yang ditemukan.");
 
@@ -705,6 +706,9 @@
     // EXPORT OPSI 2: EXCEL REKAP TOTAL KABEL & PANJANG
     // ==========================================
     document.getElementById("btnExport2").addEventListener("click", () => {
+      if (regionFeatures.length === 0) {
+        return alert("Silakan upload File Peta Kecamatan (Langkah 1B) terlebih dahulu dan klik 'Proses & Cocokkan Data' agar rekap per Kecamatan bisa dihitung.");
+      }
       const cables = stateData.cableRecords;
       if (cables.length === 0) return alert("Tidak ada data kabel yang ditemukan.");
 
