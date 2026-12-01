@@ -144,8 +144,23 @@
           <div>
             <h2 class="text-base sm:text-lg font-bold text-white leading-snug">KMZ + Excel Per Kecamatan & Kode Unik</h2>
             <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
-              Update nama kabel di KMZ dengan <code class="text-amber-300 font-mono">(KODE-UNIK)</code> tanpa ubah posisi folder, sekaligus export Excel urut sesuai KMZ + kolom Kecamatan.
+              Update nama kabel di KMZ dengan <code class="text-amber-300 font-mono">(KODE-UNIK)</code> tanpa ubah posisi folder, sekaligus export Excel lengkap (Core, Jenis Kabel & Kecamatan).
             </p>
+          </div>
+
+          <!-- Contoh Format Penulisan Kabel -->
+          <div class="rounded-xl p-3 bg-amber-500/5 border border-amber-500/25 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold">
+              <span>Contoh Format Nama Kabel KMZ</span>
+              <span>Auto-Extract</span>
+            </div>
+            <div class="px-2.5 py-1.5 rounded-lg bg-[#070a10] border border-slate-800 font-mono text-xs text-white">
+              <span class="text-amber-300 font-bold">6C</span> Jl. Pantai Kuta <span class="text-teal-300 font-bold">(KT)</span>
+            </div>
+            <div class="text-[11px] text-slate-400 leading-snug space-y-0.5">
+              <div>• <strong class="text-amber-300 font-mono">6C / 12C</strong> = Jumlah Core &nbsp;|&nbsp; <strong class="text-slate-200">Jl. Pantai Kuta</strong> = Nama Jalan</div>
+              <div>• <strong class="text-teal-300 font-mono">(KT)</strong> = Kabel Tanam &nbsp;|&nbsp; <strong class="text-sky-300 font-mono">(KU)</strong> = Kabel Udara</div>
+            </div>
           </div>
 
           <div class="gis-subbox rounded-xl p-3.5 space-y-2">
@@ -708,7 +723,8 @@
 
     function parseFolderAttributes(folderStack, namaItem, deskripsi) {
       const folderJoined = folderStack.join(" / ").toLowerCase();
-      const allText = `${folderJoined} ${namaItem} ${deskripsi}`.toLowerCase();
+      const descLower = (deskripsi || "").toLowerCase();
+      const nameStr = (namaItem || "").trim();
 
       const isKabelFolder = ["kabel", "cable", "distribusi", "backbone", "feeder"].some(k => folderJoined.includes(k));
 
@@ -717,22 +733,49 @@
       else if (folderJoined.includes("distribusi") || /\bdist\b/.test(folderJoined)) jenisSegmen = "DIST";
       else if (folderJoined.includes("feeder")) jenisSegmen = "FDR";
 
+      // 1. Deteksi Jumlah Core: prioritas dari prefix nama kabel seperti "6C Jl. Pantai Kuta (KT)", lalu nama, lalu folder
       let jumlahCore = "";
-      for (let i = folderStack.length - 1; i >= 0; i--) {
-        const m = folderStack[i].match(/(\d+)\s*core/i);
-        if (m) { jumlahCore = parseInt(m[1], 10); break; }
-      }
-      if (jumlahCore === "") {
-        const mName = namaItem.match(/(\d+)\s*core/i);
-        if (mName) jumlahCore = parseInt(mName[1], 10);
+      const mPrefixCore = nameStr.match(/^\s*(\d+)\s*(?:c|core)\b/i);
+      const mAnyNameCore = nameStr.match(/\b(\d+)\s*(?:c|core)\b/i);
+      if (mPrefixCore) {
+        jumlahCore = parseInt(mPrefixCore[1], 10);
+      } else if (mAnyNameCore) {
+        jumlahCore = parseInt(mAnyNameCore[1], 10);
+      } else {
+        for (let i = folderStack.length - 1; i >= 0; i--) {
+          const mFolder = folderStack[i].match(/\b(\d+)\s*(?:c|core)\b/i);
+          if (mFolder) { jumlahCore = parseInt(mFolder[1], 10); break; }
+        }
       }
 
+      // 2. Deteksi Kabel Tanam (KT) vs Kabel Udara (KU): prioritas dari tag di nama kabel, lalu deskripsi & folder
       let jenisInstalasi = "";
-      if (["tanah", "underground", "ug", "hdpe", "duct"].some(k => allText.includes(k))) jenisInstalasi = "Tanah";
-      else if (["udara", "aerial", "adss", "fig8", "figure 8"].some(k => allText.includes(k))) jenisInstalasi = "Udara";
+      const isNameKT = /\(\s*kt\s*\)|\[\s*kt\s*\]|\bkt\b|kabel\s*tanam|kabel\s*tanah|underground|\bug\b|hdpe|duct/i.test(nameStr);
+      const isNameKU = /\(\s*ku\s*\)|\[\s*ku\s*\]|\bku\b|kabel\s*udara|aerial|adss|fig(?:ure)?\s*8/i.test(nameStr);
+
+      if (isNameKT) {
+        jenisInstalasi = "Kabel Tanam";
+      } else if (isNameKU) {
+        jenisInstalasi = "Kabel Udara";
+      } else {
+        const contextText = `${folderJoined} ${descLower}`;
+        if (/\(\s*kt\s*\)|\bkt\b|tanam|tanah|underground|\bug\b|hdpe|duct/i.test(contextText)) {
+          jenisInstalasi = "Kabel Tanam";
+        } else if (/\(\s*ku\s*\)|\bku\b|udara|aerial|adss|fig(?:ure)?\s*8/i.test(contextText)) {
+          jenisInstalasi = "Kabel Udara";
+        }
+      }
+
+      // 3. Ekstrak Nama Jalan / Nama Kabel bersih (tanpa prefix "6C " dan tanpa suffix "(KT)"/"(KU)")
+      let namaJalanBersih = nameStr
+        .replace(/\s*\([A-Z]{2,4}-[A-Z]{2,5}-[A-Z]+-\d+\)\s*$/i, "")
+        .replace(/^\s*\d+\s*(?:c|core)\b[\s\-_:]*/i, "")
+        .replace(/\s*[\(\[]\s*(?:kt|ku)\s*[\)\]]\s*$/i, "")
+        .trim();
+      if (!namaJalanBersih) namaJalanBersih = nameStr;
 
       const sitePop = folderStack.find(f => /pop|bsc|sto|olt/i.test(f)) || "";
-      return { isKabelFolder, jenisSegmen, jumlahCore, jenisInstalasi, sitePop };
+      return { isKabelFolder, jenisSegmen, jumlahCore, jenisInstalasi, namaJalanBersih, sitePop };
     }
 
     async function readKmzOrKmlFile(file) {
@@ -903,7 +946,7 @@
       openProcessingModal("PROCESSING KMZ TOPOLOGY & BOUNDARIES", [
         "File KMZ & Poligon Kecamatan Level 3 diverifikasi",
         "Parsing koordinat Google Earth & pemotongan poligon...",
-        "Kalkulasi panjang kabel & penamaan ID unik (KAB-KEC-001)",
+        "Ekstraksi Core (6C/12C), Jenis (KT/KU) & penamaan ID unik",
         "Generate paket XLSX & KMZ siap unduh"
       ]);
 
@@ -972,6 +1015,7 @@
             cables.push({
               no: cables.length + 1,
               pmNode, nameEl, namaExisting,
+              namaJalanBersih: attr.namaJalanBersih,
               jenisSegmen: attr.jenisSegmen,
               jumlahCore: attr.jumlahCore,
               jenisInstalasi: attr.jenisInstalasi,
@@ -1036,10 +1080,10 @@
         btnDownload1.disabled = false;
 
         renderPreviewTable(
-          "Preview Pilihan 1 — Data Kabel Per Kecamatan & Kode Unik",
+          "Preview Pilihan 1 — Data Kabel Per Kecamatan, Core & Jenis Instalasi",
           `Total ${cables.length} segmen kabel (urutan sesuai KMZ)`,
-          ["No", "Segmen ID", "Nama Segmen", "Kota/Kab", "Kecamatan", "Panjang (m)", "Core"],
-          cables.map(c => [c.no, c.segmenId, c.namaExisting, c.kotaKab, c.kecamatan, c.panjangMeter, c.jumlahCore || "-"])
+          ["No", "Segmen ID", "Nama Segmen", "Nama Jalan", "Kota/Kab", "Kecamatan", "Panjang (m)", "Kabel Tanam / Udara", "Core"],
+          cables.map(c => [c.no, c.segmenId, c.namaExisting, c.namaJalanBersih, c.kotaKab, c.kecamatan, c.panjangMeter, c.jenisInstalasi || "-", c.jumlahCore || "-"])
         );
       } catch (err) {
         closeProcessingModal();
@@ -1080,7 +1124,7 @@
         "Area": c.area,
         "Segmen ID": c.segmenId,
         "Nama Segmen": c.namaExisting,
-        "Nama Jalan": c.namaExisting,
+        "Nama Jalan": c.namaJalanBersih,
         "Kota/Kab": c.kotaKab,
         "Kecamatan": c.kecamatan,
         "Panjang (m)": c.panjangMeter,
@@ -1094,7 +1138,7 @@
     });
 
     // ==========================================
-    // PILIHAN 2: LANGSUNG HITUNG SEMUA GARIS KMZ (TANPA FILTER KATA KUNCI FOLDER)
+    // PILIHAN 2: LANGSUNG HITUNG SEMUA GARIS KMZ
     // ==========================================
     const kmzInput2 = document.getElementById("kmzInput2");
     const btnProcess2 = document.getElementById("btnProcess2");
@@ -1158,7 +1202,6 @@
           const geomData = extractGeometriesFromPlacemark(pmNode);
           const isLine = geomData && (geomData.geomType === "LineString" || geomData.geomType === "MultiLineString");
 
-          // Tanpa syarat kata kunci folder: semua geometri garis langsung dihitung
           if (isLine) {
             const attr = parseFolderAttributes(folderStack, namaExisting, deskripsi);
             const panjangMeter = Math.round(geomData.totalMeters);
@@ -1171,6 +1214,7 @@
               folderPath: folderStack.join(" / ") || "Root",
               namaKabel: namaExisting,
               jenisSegmen: attr.jenisSegmen,
+              jenisInstalasi: attr.jenisInstalasi,
               jumlahCore: attr.jumlahCore,
               panjangMeter
             });
@@ -1188,7 +1232,6 @@
         updateModalProgress(86, `${(totalMeterRunning / 1000).toFixed(2)} km dihitung`);
         await yieldFrame();
 
-        // Tab 1: Rekap per Folder
         const mapFolder = new Map();
         for (const c of cables) {
           if (!mapFolder.has(c.groupFolder)) {
@@ -1226,7 +1269,6 @@
           "Panjang Distribusi (m)": cables.filter(x => x.jenisSegmen === "DIST").reduce((s, x) => s + x.panjangMeter, 0)
         });
 
-        // Tab 2: Rekap per Kapasitas Core
         const mapCore = new Map();
         for (const c of cables) {
           const coreLabel = c.jumlahCore ? `${c.jumlahCore} Core` : "Umum / Tanpa Label Core";
@@ -1246,12 +1288,12 @@
           "Total Panjang (km)": Number((r.panjang / 1000).toFixed(3))
         }));
 
-        // Tab 3: Detail Semua Garis
         const rowsDetailKabel = cables.map(c => ({
           "No": c.no,
           "Folder Lengkap": c.folderPath,
           "Nama Garis / Segmen": c.namaKabel,
           "Kategori": c.jenisSegmen,
+          "Kabel Tanam / Udara": c.jenisInstalasi,
           "Jumlah Core": c.jumlahCore,
           "Panjang (m)": c.panjangMeter,
           "Panjang (km)": Number((c.panjangMeter / 1000).toFixed(3))
