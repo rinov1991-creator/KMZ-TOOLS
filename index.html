@@ -59,7 +59,7 @@
 
   <!-- TOP NAVIGATION BAR -->
   <header class="border-b border-slate-800/80 bg-[#090c12]/90 backdrop-blur-md sticky top-0 z-30">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
           <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -91,7 +91,7 @@
   </header>
 
   <!-- MAIN WORKSPACE -->
-  <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-1">
+  <main class="max-w-[1520px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-1">
 
     <!-- Hero Title & Status -->
     <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-2">
@@ -99,7 +99,7 @@
         <div class="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.16em] text-amber-400/90 mb-1.5 flex flex-wrap items-center gap-2">
           <span>GIS TELECOM WORKFLOW</span>
           <span class="text-slate-600">•</span>
-          <span class="text-slate-400">HYBRID CORRIDOR CLUSTERING (SEPARATE / MERGED BY REGION)</span>
+          <span class="text-slate-400">HYBRID CORRIDOR CLUSTERING & KMZ CLEANER</span>
         </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
           FO Network — KMZ & Excel Processor
@@ -122,107 +122,104 @@
       </div>
     </div>
 
-    <!-- 4 MODULAR CARDS GRID -->
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
+    <!-- 5 MODULAR CARDS GRID -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-stretch">
 
       <!-- ======================================== -->
       <!-- PILIHAN 1: MASTER SETUP + PENGELOMPOKAN   -->
       <!-- ======================================== -->
-      <section id="card1" class="gis-card rounded-2xl p-5 flex flex-col justify-between transition-all duration-200">
-        <div class="space-y-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">
+      <section id="card1" class="gis-card rounded-2xl p-4 flex flex-col justify-between transition-all duration-200">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">
               PILIHAN 1
             </span>
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-mono text-amber-400/90">• Master Setup</span>
-              <span id="lockBadge1" class="hidden text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">Terkunci</span>
-              <button id="btnReset1" type="button" class="hidden text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-mono text-amber-400/90">• Master Setup</span>
+              <span id="lockBadge1" class="hidden text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">Terkunci</span>
+              <button id="btnReset1" type="button" class="hidden text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">
                 Reset ✕
               </button>
             </div>
           </div>
 
           <div>
-            <h2 class="text-base font-bold text-white leading-snug">KMZ + Excel Kecamatan, Kode Unik & Kelompok</h2>
-            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-              Generate <code class="text-amber-300 font-mono">(KODE-UNIK)</code> di KMZ + tab <strong class="text-slate-200">Pengelompokan Ruas</strong>: <strong class="text-amber-300">BB</strong> & <strong class="text-teal-300">Distribusi</strong> dipisah, kecuali wilayah yang diatur gabung (<strong class="text-emerald-300">Singaraja & Gianyar</strong>), tanpa dobel jarak rute.
+            <h2 class="text-sm sm:text-base font-bold text-white leading-snug">KMZ + Excel Kecamatan, Kode Unik & Kelompok</h2>
+            <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+              Generate <code class="text-amber-300 font-mono">(KODE-UNIK)</code> di KMZ + tab <strong class="text-slate-200">Pengelompokan Ruas</strong>: <strong class="text-amber-300">BB</strong> & <strong class="text-teal-300">Distribusi</strong> dipisah, kecuali wilayah gabung (<strong class="text-emerald-300">Singaraja & Gianyar</strong>), tanpa dobel jarak rute.
             </p>
           </div>
 
           <!-- Input 1: KMZ -->
-          <div class="gis-subbox rounded-xl p-3 space-y-1.5">
-            <label for="kmzInput1" class="block text-xs font-semibold text-amber-400">1. Upload File KMZ / KML</label>
+          <div class="gis-subbox rounded-xl p-2.5 space-y-1">
+            <label for="kmzInput1" class="block text-[11px] font-semibold text-amber-400">1. Upload File KMZ / KML</label>
             <input type="file" id="kmzInput1" accept=".kmz,.kml"
-              class="block w-full text-xs text-slate-300 truncate file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
+              class="block w-full text-[11px] text-slate-300 truncate file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
           </div>
 
           <!-- Input 2: Kecamatan GeoJSON -->
-          <div class="gis-subbox rounded-xl p-3 space-y-1.5">
+          <div class="gis-subbox rounded-xl p-2.5 space-y-1">
             <div class="flex flex-wrap items-center justify-between gap-1">
-              <label for="mapInput1" class="text-xs font-semibold text-teal-400">2. Upload File Kecamatan (.json)</label>
+              <label for="mapInput1" class="text-[11px] font-semibold text-teal-400">2. File Kecamatan (.json)</label>
               <a href="https://gadm.org/download_country.html" target="_blank" rel="noopener noreferrer"
                 class="text-[10px] font-mono text-sky-400 hover:text-sky-300 underline">
-                GADM Level 3 ↗
+                GADM Lv3 ↗
               </a>
             </div>
             <input type="file" id="mapInput1" accept=".json,.geojson"
-              class="block w-full text-xs text-slate-300 truncate file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-400 file:text-slate-950 hover:file:bg-teal-300 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
+              class="block w-full text-[11px] text-slate-300 truncate file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-teal-400 file:text-slate-950 hover:file:bg-teal-300 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
           </div>
 
           <!-- Input 3: Ketentuan Jarak Min & Max + Wilayah Gabung BB+DIST -->
-          <div class="gis-subbox rounded-xl p-3 space-y-2.5">
-            <div class="text-xs font-semibold text-amber-300">3. Ketentuan Rute & Wilayah Gabungan</div>
-            <div class="grid grid-cols-2 gap-2">
-              <div class="bg-[#070a10] border border-slate-800 rounded-lg p-2">
-                <label for="minKmInput1" class="block text-[10px] font-mono text-slate-400 mb-1">Minimal (km)</label>
+          <div class="gis-subbox rounded-xl p-2.5 space-y-2">
+            <div class="text-[11px] font-semibold text-amber-300">3. Ketentuan Rute & Wilayah Gabung</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="bg-[#070a10] border border-slate-800 rounded-lg p-1.5">
+                <label for="minKmInput1" class="block text-[9px] font-mono text-slate-400 mb-0.5">Minimal (km)</label>
                 <div class="flex items-center gap-1">
                   <input type="number" id="minKmInput1" value="2" min="0" max="50" step="0.5"
-                    class="w-full px-2 py-1 text-right font-mono text-xs font-bold text-teal-300 bg-[#0c111b] border border-teal-500/40 rounded focus:outline-none focus:border-teal-400" />
-                  <span class="text-[11px] font-mono text-slate-400">km</span>
+                    class="w-full px-1.5 py-0.5 text-right font-mono text-xs font-bold text-teal-300 bg-[#0c111b] border border-teal-500/40 rounded focus:outline-none focus:border-teal-400" />
+                  <span class="text-[10px] font-mono text-slate-400">km</span>
                 </div>
               </div>
-              <div class="bg-[#070a10] border border-slate-800 rounded-lg p-2">
-                <label for="maxKmInput1" class="block text-[10px] font-mono text-slate-400 mb-1">Maksimal (km)</label>
+              <div class="bg-[#070a10] border border-slate-800 rounded-lg p-1.5">
+                <label for="maxKmInput1" class="block text-[9px] font-mono text-slate-400 mb-0.5">Maksimal (km)</label>
                 <div class="flex items-center gap-1">
                   <input type="number" id="maxKmInput1" value="8" min="0.5" max="100" step="0.5"
-                    class="w-full px-2 py-1 text-right font-mono text-xs font-bold text-amber-300 bg-[#0c111b] border border-amber-500/40 rounded focus:outline-none focus:border-amber-400" />
-                  <span class="text-[11px] font-mono text-slate-400">km</span>
+                    class="w-full px-1.5 py-0.5 text-right font-mono text-xs font-bold text-amber-300 bg-[#0c111b] border border-amber-500/40 rounded focus:outline-none focus:border-amber-400" />
+                  <span class="text-[10px] font-mono text-slate-400">km</span>
                 </div>
               </div>
             </div>
 
-            <div class="bg-[#070a10] border border-emerald-500/30 rounded-lg p-2 space-y-1">
-              <label for="mergeRegionsInput1" class="block text-[10px] font-mono text-emerald-300 font-semibold">
-                Wilayah Gabung BB + Distribusi (1x Visit):
+            <div class="bg-[#070a10] border border-emerald-500/30 rounded-lg p-1.5 space-y-1">
+              <label for="mergeRegionsInput1" class="block text-[9px] font-mono text-emerald-300 font-semibold">
+                Gabung BB + Distribusi (1x Visit):
               </label>
               <input type="text" id="mergeRegionsInput1" value="Singaraja, Buleleng, Gianyar"
                 placeholder="Contoh: Singaraja, Buleleng, Gianyar"
-                class="w-full px-2 py-1 font-mono text-[11px] text-white bg-[#0c111b] border border-slate-700 rounded focus:outline-none focus:border-emerald-400" />
-              <p class="text-[10px] text-slate-400 leading-snug">
-                Wilayah di atas digabung BB + Distribusi (<code class="text-emerald-300">PM-GAB</code>); wilayah lain tetap dipisah (<code class="text-amber-300">PM-BB</code> & <code class="text-teal-300">PM-DIST</code>).
-              </p>
+                class="w-full px-1.5 py-1 font-mono text-[10px] text-white bg-[#0c111b] border border-slate-700 rounded focus:outline-none focus:border-emerald-400" />
             </div>
           </div>
 
-          <label class="inline-flex items-start gap-2 text-[11px] text-slate-300 cursor-pointer select-none">
+          <label class="inline-flex items-start gap-1.5 text-[10px] text-slate-300 cursor-pointer select-none">
             <input type="checkbox" id="chkFilter1" checked class="mt-0.5 w-3.5 h-3.5 rounded bg-slate-900 border-slate-700 text-amber-500 focus:ring-amber-500" />
             <span>Hanya garis di folder <strong class="text-white">Kabel / Backbone / Distribusi</strong></span>
           </label>
 
-          <div id="log1" class="hidden text-[11px] font-mono bg-[#070a10] border border-slate-800 rounded-lg p-2.5 text-emerald-400 leading-relaxed"></div>
+          <div id="log1" class="hidden text-[10px] font-mono bg-[#070a10] border border-slate-800 rounded-lg p-2 text-emerald-400 leading-relaxed"></div>
         </div>
 
-        <div class="pt-4 mt-4 border-t border-slate-800/70 space-y-2">
+        <div class="pt-3 mt-3 border-t border-slate-800/70 space-y-2">
           <button id="btnProcess1" disabled
-            class="w-full py-2.5 px-4 rounded-xl font-mono font-bold text-xs tracking-wider uppercase transition flex items-center justify-center gap-2
+            class="w-full py-2 px-3 rounded-xl font-mono font-bold text-[11px] tracking-wider uppercase transition flex items-center justify-center gap-1.5
                    bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500 hover:text-slate-950
                    disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-amber-500/15 disabled:hover:text-amber-300">
             <span>▷ PROSES PILIHAN 1</span>
           </button>
           <button id="btnDownload1" disabled
-            class="hidden w-full py-2.5 px-4 rounded-xl font-mono font-bold text-xs tracking-wider uppercase bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-500/20">
-            ⬇ DOWNLOAD KMZ & EXCEL (SELESAI)
+            class="hidden w-full py-2 px-3 rounded-xl font-mono font-bold text-[11px] tracking-wider uppercase bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-500/20">
+            ⬇ DOWNLOAD KMZ & EXCEL
           </button>
         </div>
       </section>
@@ -230,52 +227,52 @@
       <!-- ======================================== -->
       <!-- PILIHAN 2: AGGREGATOR (ALL LINES)        -->
       <!-- ======================================== -->
-      <section id="card2" class="gis-card rounded-2xl p-5 flex flex-col justify-between transition-all duration-200">
-        <div class="space-y-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+      <section id="card2" class="gis-card rounded-2xl p-4 flex flex-col justify-between transition-all duration-200">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
               PILIHAN 2
             </span>
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-mono text-emerald-400/90">• Aggregator</span>
-              <span id="lockBadge2" class="hidden text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">Terkunci</span>
-              <button id="btnReset2" type="button" class="hidden text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-mono text-emerald-400/90">• Aggregator</span>
+              <span id="lockBadge2" class="hidden text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">Terkunci</span>
+              <button id="btnReset2" type="button" class="hidden text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">
                 Reset ✕
               </button>
             </div>
           </div>
 
           <div>
-            <h2 class="text-base font-bold text-white leading-snug">Excel Rekap Total Kabel & Panjang</h2>
-            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-              Langsung menghitung <strong class="text-slate-200">semua elemen garis</strong> di seluruh file KMZ/KML tanpa syarat nama folder tertentu, lengkap dengan rekap per Folder, per Core, & detail panjang (meter & km). <em class="text-slate-500">Tanpa file kecamatan.</em>
+            <h2 class="text-sm sm:text-base font-bold text-white leading-snug">Excel Rekap Total Kabel & Panjang</h2>
+            <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+              Langsung menghitung <strong class="text-slate-200">semua elemen garis</strong> di seluruh file KMZ/KML tanpa syarat nama folder tertentu, lengkap dengan rekap per Folder, per Core, & detail panjang (m & km). <em class="text-slate-500">Tanpa file kecamatan.</em>
             </p>
           </div>
 
-          <div class="gis-subbox rounded-xl p-3 space-y-1.5">
-            <label for="kmzInput2" class="block text-xs font-semibold text-emerald-400">Upload File KMZ / KML</label>
+          <div class="gis-subbox rounded-xl p-2.5 space-y-1">
+            <label for="kmzInput2" class="block text-[11px] font-semibold text-emerald-400">Upload File KMZ / KML</label>
             <input type="file" id="kmzInput2" accept=".kmz,.kml"
-              class="block w-full text-xs text-slate-300 truncate file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
+              class="block w-full text-[11px] text-slate-300 truncate file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
           </div>
 
-          <div class="gis-subbox rounded-xl p-3 flex items-start gap-2 text-[11px] text-slate-400">
+          <div class="gis-subbox rounded-xl p-2.5 flex items-start gap-2 text-[10px] text-slate-400">
             <span class="text-emerald-400 font-bold shrink-0">✓</span>
             <span>Mode <strong>All-Lines Direct Scan</strong>: seluruh garis dari folder apa pun otomatis dijumlahkan panjangnya.</span>
           </div>
 
-          <div id="log2" class="hidden text-[11px] font-mono bg-[#070a10] border border-slate-800 rounded-lg p-2.5 text-emerald-400 leading-relaxed"></div>
+          <div id="log2" class="hidden text-[10px] font-mono bg-[#070a10] border border-slate-800 rounded-lg p-2 text-emerald-400 leading-relaxed"></div>
         </div>
 
-        <div class="pt-4 mt-4 border-t border-slate-800/70 space-y-2">
+        <div class="pt-3 mt-3 border-t border-slate-800/70 space-y-2">
           <button id="btnProcess2" disabled
-            class="w-full py-2.5 px-4 rounded-xl font-mono font-bold text-xs tracking-wider uppercase transition flex items-center justify-center gap-2
+            class="w-full py-2 px-3 rounded-xl font-mono font-bold text-[11px] tracking-wider uppercase transition flex items-center justify-center gap-1.5
                    bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500 hover:text-slate-950
                    disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-emerald-500/15 disabled:hover:text-emerald-300">
             <span>▷ PROSES PILIHAN 2</span>
           </button>
           <button id="btnDownload2" disabled
-            class="hidden w-full py-2.5 px-4 rounded-xl font-mono font-bold text-xs tracking-wider uppercase bg-amber-400 hover:bg-amber-300 text-slate-950 transition shadow-lg shadow-amber-500/20">
-            ⬇ DOWNLOAD EXCEL REKAP (SELESAI)
+            class="hidden w-full py-2 px-3 rounded-xl font-mono font-bold text-[11px] tracking-wider uppercase bg-amber-400 hover:bg-amber-300 text-slate-950 transition shadow-lg shadow-amber-500/20">
+            ⬇ DOWNLOAD EXCEL REKAP
           </button>
         </div>
       </section>
@@ -283,52 +280,52 @@
       <!-- ======================================== -->
       <!-- PILIHAN 3: RAW EXTRACTOR                 -->
       <!-- ======================================== -->
-      <section id="card3" class="gis-card rounded-2xl p-5 flex flex-col justify-between transition-all duration-200">
-        <div class="space-y-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-sky-500/15 text-sky-400 border border-sky-500/30">
+      <section id="card3" class="gis-card rounded-2xl p-4 flex flex-col justify-between transition-all duration-200">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-sky-500/15 text-sky-400 border border-sky-500/30">
               PILIHAN 3
             </span>
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-mono text-sky-400/90">• Raw Extractor</span>
-              <span id="lockBadge3" class="hidden text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">Terkunci</span>
-              <button id="btnReset3" type="button" class="hidden text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-mono text-sky-400/90">• Raw Extractor</span>
+              <span id="lockBadge3" class="hidden text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">Terkunci</span>
+              <button id="btnReset3" type="button" class="hidden text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">
                 Reset ✕
               </button>
             </div>
           </div>
 
           <div>
-            <h2 class="text-base font-bold text-white leading-snug">Excel All Data KMZ (Semua Element)</h2>
-            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+            <h2 class="text-sm sm:text-base font-bold text-white leading-snug">Excel All Data KMZ (Semua Element)</h2>
+            <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
               Mengekstrak <strong class="text-slate-200">seluruh element KMZ</strong> tanpa terkecuali (Kabel, ODC, ODP, Slack, Tiang, Poligon) lengkap dengan struktur folder Level 1–5, tipe geometri, panjang, koordinat, & deskripsi. <em class="text-slate-500">Tanpa file kecamatan.</em>
             </p>
           </div>
 
-          <div class="gis-subbox rounded-xl p-3 space-y-1.5">
-            <label for="kmzInput3" class="block text-xs font-semibold text-sky-400">Upload File KMZ / KML</label>
+          <div class="gis-subbox rounded-xl p-2.5 space-y-1">
+            <label for="kmzInput3" class="block text-[11px] font-semibold text-sky-400">Upload File KMZ / KML</label>
             <input type="file" id="kmzInput3" accept=".kmz,.kml"
-              class="block w-full text-xs text-slate-300 truncate file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-500 file:text-slate-950 hover:file:bg-sky-400 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
+              class="block w-full text-[11px] text-slate-300 truncate file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-sky-500 file:text-slate-950 hover:file:bg-sky-400 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
           </div>
 
-          <div class="gis-subbox rounded-xl p-3 flex items-start gap-2 text-[11px] text-slate-400">
+          <div class="gis-subbox rounded-xl p-2.5 flex items-start gap-2 text-[10px] text-slate-400">
             <span class="text-sky-400 font-bold shrink-0">ⓘ</span>
             <span>Format Standard ISO/IEC 19074 (KML) kompatibel Google Earth Pro, QGIS & ArcGIS.</span>
           </div>
 
-          <div id="log3" class="hidden text-[11px] font-mono bg-[#070a10] border border-slate-800 rounded-lg p-2.5 text-sky-300 leading-relaxed"></div>
+          <div id="log3" class="hidden text-[10px] font-mono bg-[#070a10] border border-slate-800 rounded-lg p-2 text-sky-300 leading-relaxed"></div>
         </div>
 
-        <div class="pt-4 mt-4 border-t border-slate-800/70 space-y-2">
+        <div class="pt-3 mt-3 border-t border-slate-800/70 space-y-2">
           <button id="btnProcess3" disabled
-            class="w-full py-2.5 px-4 rounded-xl font-mono font-bold text-xs tracking-wider uppercase transition flex items-center justify-center gap-2
+            class="w-full py-2 px-3 rounded-xl font-mono font-bold text-[11px] tracking-wider uppercase transition flex items-center justify-center gap-1.5
                    bg-sky-500/15 text-sky-300 border border-sky-500/40 hover:bg-sky-500 hover:text-slate-950
                    disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-sky-500/15 disabled:hover:text-sky-300">
             <span>▷ PROSES PILIHAN 3</span>
           </button>
           <button id="btnDownload3" disabled
-            class="hidden w-full py-2.5 px-4 rounded-xl font-mono font-bold text-xs tracking-wider uppercase bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-500/20">
-            ⬇ DOWNLOAD ALL ELEMENTS EXCEL (SELESAI)
+            class="hidden w-full py-2 px-3 rounded-xl font-mono font-bold text-[11px] tracking-wider uppercase bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-500/20">
+            ⬇ DOWNLOAD ALL ELEMENTS
           </button>
         </div>
       </section>
@@ -336,101 +333,159 @@
       <!-- ======================================== -->
       <!-- PILIHAN 4: EKSPANSI / KABEL BARU (2027+) -->
       <!-- ======================================== -->
-      <section id="card4" class="gis-card rounded-2xl p-5 flex flex-col justify-between transition-all duration-200">
-        <div class="space-y-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-500/30">
+      <section id="card4" class="gis-card rounded-2xl p-4 flex flex-col justify-between transition-all duration-200">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-500/30">
               PILIHAN 4
             </span>
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-mono text-purple-300/90">• Ekspansi Baru</span>
-              <span id="lockBadge4" class="hidden text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">Terkunci</span>
-              <button id="btnReset4" type="button" class="hidden text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-mono text-purple-300/90">• Ekspansi Baru</span>
+              <span id="lockBadge4" class="hidden text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">Terkunci</span>
+              <button id="btnReset4" type="button" class="hidden text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">
                 Reset ✕
               </button>
             </div>
           </div>
 
           <div>
-            <h2 class="text-base font-bold text-white leading-snug">Update Kabel Baru (Lanjutan Pilihan 1)</h2>
-            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+            <h2 class="text-sm sm:text-base font-bold text-white leading-snug">Update Kabel Baru (Lanjutan Pilihan 1)</h2>
+            <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
               Urutan KMZ & ID lama tetap utuh; aturan jarak Min–Max & wilayah gabung BB+Distribusi otomatis terbaca dari Excel Master sebelumnya.
             </p>
           </div>
 
           <!-- Input 1: KMZ Baru -->
-          <div class="gis-subbox rounded-xl p-3 space-y-1.5">
-            <label for="kmzInput4" class="block text-xs font-semibold text-purple-300">1. Upload KMZ Terbaru (Lama + Baru)</label>
+          <div class="gis-subbox rounded-xl p-2.5 space-y-1">
+            <label for="kmzInput4" class="block text-[11px] font-semibold text-purple-300">1. KMZ Terbaru (Lama + Baru)</label>
             <input type="file" id="kmzInput4" accept=".kmz,.kml"
-              class="block w-full text-xs text-slate-300 truncate file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-purple-500 file:text-slate-950 hover:file:bg-purple-400 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
+              class="block w-full text-[11px] text-slate-300 truncate file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-purple-500 file:text-slate-950 hover:file:bg-purple-400 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
           </div>
 
           <!-- Input 2: Excel Master Lama -->
-          <div class="gis-subbox rounded-xl p-3 space-y-1.5">
-            <label for="excelInput4" class="block text-xs font-semibold text-amber-300">2. Upload Excel Master Sebelumnya (.xlsx)</label>
+          <div class="gis-subbox rounded-xl p-2.5 space-y-1">
+            <label for="excelInput4" class="block text-[11px] font-semibold text-amber-300">2. Excel Master Lama (.xlsx)</label>
             <input type="file" id="excelInput4" accept=".xlsx,.xls"
-              class="block w-full text-xs text-slate-300 truncate file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
+              class="block w-full text-[11px] text-slate-300 truncate file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
           </div>
 
           <!-- Input 3: Kecamatan GeoJSON -->
-          <div class="gis-subbox rounded-xl p-3 space-y-1.5">
-            <label for="mapInput4" class="block text-xs font-semibold text-teal-400">3. Upload File Kecamatan (.json)</label>
+          <div class="gis-subbox rounded-xl p-2.5 space-y-1">
+            <label for="mapInput4" class="block text-[11px] font-semibold text-teal-400">3. File Kecamatan (.json)</label>
             <input type="file" id="mapInput4" accept=".json,.geojson"
-              class="block w-full text-xs text-slate-300 truncate file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-400 file:text-slate-950 hover:file:bg-teal-300 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
+              class="block w-full text-[11px] text-slate-300 truncate file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-teal-400 file:text-slate-950 hover:file:bg-teal-300 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
           </div>
 
           <!-- Ketentuan Terbaca dari Excel -->
-          <div class="rounded-xl p-2.5 bg-purple-500/10 border border-purple-500/30 space-y-2">
-            <div class="text-[11px] font-semibold text-purple-200">Ketentuan (Terbaca dari Excel):</div>
-            <div class="grid grid-cols-2 gap-2">
-              <div class="flex items-center justify-between bg-[#070a10] border border-purple-400/30 rounded px-2 py-1">
-                <span class="text-[10px] font-mono text-slate-400">Min:</span>
-                <div class="flex items-center gap-1">
+          <div class="rounded-xl p-2 bg-purple-500/10 border border-purple-500/30 space-y-1.5">
+            <div class="text-[10px] font-semibold text-purple-200">Ketentuan (Terbaca dari Excel):</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="flex items-center justify-between bg-[#070a10] border border-purple-400/30 rounded px-1.5 py-0.5">
+                <span class="text-[9px] font-mono text-slate-400">Min:</span>
+                <div class="flex items-center gap-0.5">
                   <input type="number" id="minKmInput4" value="2" min="0" max="50" step="0.5"
-                    class="w-12 text-right font-mono text-xs font-bold text-teal-300 bg-transparent focus:outline-none" />
-                  <span class="text-[10px] font-mono text-slate-400">km</span>
+                    class="w-10 text-right font-mono text-[11px] font-bold text-teal-300 bg-transparent focus:outline-none" />
+                  <span class="text-[9px] font-mono text-slate-400">km</span>
                 </div>
               </div>
-              <div class="flex items-center justify-between bg-[#070a10] border border-purple-400/30 rounded px-2 py-1">
-                <span class="text-[10px] font-mono text-slate-400">Max:</span>
-                <div class="flex items-center gap-1">
+              <div class="flex items-center justify-between bg-[#070a10] border border-purple-400/30 rounded px-1.5 py-0.5">
+                <span class="text-[9px] font-mono text-slate-400">Max:</span>
+                <div class="flex items-center gap-0.5">
                   <input type="number" id="maxKmInput4" value="8" min="0.5" max="100" step="0.5"
-                    class="w-12 text-right font-mono text-xs font-bold text-purple-200 bg-transparent focus:outline-none" />
-                  <span class="text-[10px] font-mono text-slate-400">km</span>
+                    class="w-10 text-right font-mono text-[11px] font-bold text-purple-200 bg-transparent focus:outline-none" />
+                  <span class="text-[9px] font-mono text-slate-400">km</span>
                 </div>
               </div>
             </div>
-            <div class="bg-[#070a10] border border-purple-400/25 rounded px-2 py-1 space-y-0.5">
-              <label for="mergeRegionsInput4" class="block text-[9px] font-mono text-emerald-300">Wilayah Gabung BB + Distribusi:</label>
+            <div class="bg-[#070a10] border border-purple-400/25 rounded px-1.5 py-0.5">
               <input type="text" id="mergeRegionsInput4" value="Singaraja, Buleleng, Gianyar"
-                class="w-full font-mono text-[11px] text-white bg-transparent focus:outline-none" />
+                class="w-full font-mono text-[10px] text-white bg-transparent focus:outline-none" />
             </div>
-            <div id="excelRuleStatus4" class="text-[10px] font-mono text-slate-400">
-              Upload Excel Master untuk membaca aturan sebelumnya.
+            <div id="excelRuleStatus4" class="text-[9px] font-mono text-slate-400 leading-tight">
+              Upload Excel Master untuk baca aturan.
             </div>
           </div>
 
-          <label class="inline-flex items-start gap-2 text-[11px] text-slate-300 cursor-pointer select-none">
+          <label class="inline-flex items-start gap-1.5 text-[10px] text-slate-300 cursor-pointer select-none">
             <input type="checkbox" id="chkFilter4" checked class="mt-0.5 w-3.5 h-3.5 rounded bg-slate-900 border-slate-700 text-purple-500 focus:ring-purple-500" />
             <span>Hanya garis di folder <strong class="text-white">Kabel / Backbone / Distribusi</strong></span>
           </label>
 
-          <div id="log4" class="hidden text-[11px] font-mono bg-[#070a10] border border-slate-800 rounded-lg p-2.5 text-purple-300 leading-relaxed"></div>
+          <div id="log4" class="hidden text-[10px] font-mono bg-[#070a10] border border-slate-800 rounded-lg p-2 text-purple-300 leading-relaxed"></div>
         </div>
 
-        <div class="pt-4 mt-4 border-t border-slate-800/70 space-y-2">
+        <div class="pt-3 mt-3 border-t border-slate-800/70 space-y-2">
           <button id="btnProcess4" disabled
-            class="w-full py-2.5 px-4 rounded-xl font-mono font-bold text-xs tracking-wider uppercase transition flex items-center justify-center gap-2
+            class="w-full py-2 px-3 rounded-xl font-mono font-bold text-[11px] tracking-wider uppercase transition flex items-center justify-center gap-1.5
                    bg-purple-500/15 text-purple-300 border border-purple-500/40 hover:bg-purple-500 hover:text-slate-950
                    disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-purple-500/15 disabled:hover:text-purple-300">
             <span>▷ PROSES PILIHAN 4</span>
           </button>
           <button id="btnDownload4" disabled
-            class="hidden w-full py-2.5 px-4 rounded-xl font-mono font-bold text-xs tracking-wider uppercase bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-500/20">
-            ⬇ DOWNLOAD KMZ & EXCEL UPDATE (SELESAI)
+            class="hidden w-full py-2 px-3 rounded-xl font-mono font-bold text-[11px] tracking-wider uppercase bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-500/20">
+            ⬇ DOWNLOAD KMZ & EXCEL
           </button>
         </div>
       </section>
+
+      <!-- ======================================== -->
+      <!-- PILIHAN 5: TIMESTAMP REMOVER (CLEAN KMZ) -->
+      <!-- ======================================== -->
+      <section id="card5" class="gis-card rounded-2xl p-4 flex flex-col justify-between transition-all duration-200">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              PILIHAN 5
+            </span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-mono text-cyan-300/90">• Clean TimeTag</span>
+              <span id="lockBadge5" class="hidden text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">Terkunci</span>
+              <button id="btnReset5" type="button" class="hidden text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">
+                Reset ✕
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white leading-snug">Hapus TimeStamp KMZ / KML Otomatis</h2>
+            <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+              Menghapus otomatis seluruh tag waktu (<code class="text-cyan-300 font-mono">&lt;TimeStamp&gt;</code>, <code class="text-cyan-300 font-mono">&lt;TimeSpan&gt;</code>, <code class="text-cyan-300 font-mono">&lt;gx:TimeStamp&gt;</code>, &amp; <code class="text-cyan-300 font-mono">&lt;gx:TimeSpan&gt;</code>) agar tidak muncul slider waktu di Google Earth.
+            </p>
+          </div>
+
+          <div class="gis-subbox rounded-xl p-2.5 space-y-1">
+            <label for="kmzInput5" class="block text-[11px] font-semibold text-cyan-300">Upload File KMZ / KML</label>
+            <input type="file" id="kmzInput5" accept=".kmz,.kml"
+              class="block w-full text-[11px] text-slate-300 truncate file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-cyan-400 file:text-slate-950 hover:file:bg-cyan-300 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
+          </div>
+
+          <div class="gis-subbox rounded-xl p-2.5 space-y-1.5 text-[10px] text-slate-400">
+            <div class="flex items-start gap-2">
+              <span class="text-cyan-400 font-bold shrink-0">⏱</span>
+              <span>Mendukung <strong class="text-slate-200">.KMZ</strong> (ikon & aset tetap utuh) maupun <strong class="text-slate-200">.KML</strong> langsung.</span>
+            </div>
+            <div class="font-mono text-[10px] text-slate-500 pl-4">
+              Output: <span class="text-cyan-300">CLEAN_[NamaFile].kmz / .kml</span>
+            </div>
+          </div>
+
+          <div id="log5" class="hidden text-[10px] font-mono bg-[#070a10] border border-slate-800 rounded-lg p-2 text-cyan-300 leading-relaxed"></div>
+        </div>
+
+        <div class="pt-3 mt-3 border-t border-slate-800/70 space-y-2">
+          <button id="btnProcess5" disabled
+            class="w-full py-2 px-3 rounded-xl font-mono font-bold text-[11px] tracking-wider uppercase transition flex items-center justify-center gap-1.5
+                   bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-400 hover:text-slate-950
+                   disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-cyan-500/15 disabled:hover:text-cyan-300">
+            <span>▷ PROSES PILIHAN 5</span>
+          </button>
+          <button id="btnDownload5" disabled
+            class="hidden w-full py-2 px-3 rounded-xl font-mono font-bold text-[11px] tracking-wider uppercase bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-500/20">
+            ⬇ DOWNLOAD KMZ / KML CLEAN
+          </button>
+        </div>
+      </section>
+
     </div>
 
     <!-- GOOGLE EARTH SPATIAL LIVE TELEMETRY BAR -->
@@ -454,7 +509,7 @@
           <div id="telSegments" class="text-sm sm:text-base font-bold text-amber-400 mt-1">0 Garis (0.0 km)</div>
         </div>
         <div class="p-4 text-center">
-          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">KELOMPOK PREVENTIVE</div>
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">STATUS / KELOMPOK</div>
           <div id="telMatch" class="text-sm sm:text-base font-bold text-emerald-400 mt-1">Standby</div>
         </div>
       </div>
@@ -487,7 +542,7 @@
 
   <!-- FOOTER -->
   <footer class="border-t border-slate-800/80 bg-[#07090e] py-3 px-4 sm:px-6 text-[11px] font-mono text-slate-500">
-    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+    <div class="max-w-[1520px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
       <div class="text-amber-500/80 font-bold">&gt;_ <span class="text-slate-600">|</span></div>
       <div class="flex flex-wrap items-center justify-center gap-3 text-center">
         <span>Shortcut: <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Ctrl+Enter</kbd> Mulai Proses</span>
@@ -671,7 +726,7 @@
     });
 
     // ==========================================
-    // STATE & MUTUAL EXCLUSION LOCK (4 OPTIONS)
+    // STATE & MUTUAL EXCLUSION LOCK (5 OPTIONS)
     // ==========================================
     let activeOption = null;
     let isProcessing = false;
@@ -680,14 +735,21 @@
     const state2 = { fileName: "", rowsRekapFolder: [], rowsRekapCore: [], rowsDetailKabel: [] };
     const state3 = { fileName: "", rowsAll: [] };
     const state4 = { fileName: "", zipInstance: null, kmlEntry: "doc.kml", xmlDoc: null, cables: [], groupRows: [], groupSummary: null, minKm: 2, maxKm: 8, mergeRegions: "Singaraja, Buleleng, Gianyar", parsedMaster: null };
+    const state5 = { originalName: "", isKmz: false, zipInstance: null, kmlEntry: "doc.kml", cleanKmlText: "", stats: null };
 
     const globalStatusBadge = document.getElementById("globalStatusBadge");
 
     function setCardLog(opt, msg, isError = false) {
       const el = document.getElementById(`log${opt}`);
-      el.classList.remove("hidden", "text-emerald-400", "text-sky-300", "text-purple-300", "text-rose-400");
-      const color = isError ? "text-rose-400" : (opt === 3 ? "text-sky-300" : (opt === 4 ? "text-purple-300" : "text-emerald-400"));
-      el.classList.add(color);
+      el.classList.remove("hidden", "text-emerald-400", "text-sky-300", "text-purple-300", "text-cyan-300", "text-rose-400");
+      const colorMap = {
+        1: "text-emerald-400",
+        2: "text-emerald-400",
+        3: "text-sky-300",
+        4: "text-purple-300",
+        5: "text-cyan-300"
+      };
+      el.classList.add(isError ? "text-rose-400" : (colorMap[opt] || "text-emerald-400"));
       el.textContent = msg;
     }
 
@@ -699,15 +761,21 @@
     }
 
     function syncLockUI() {
-      const ringMap = { 1: "ring-amber-500/70", 2: "ring-emerald-500/70", 3: "ring-sky-500/70", 4: "ring-purple-500/70" };
-      [1, 2, 3, 4].forEach(opt => {
+      const ringMap = {
+        1: "ring-amber-500/70",
+        2: "ring-emerald-500/70",
+        3: "ring-sky-500/70",
+        4: "ring-purple-500/70",
+        5: "ring-cyan-400/70"
+      };
+      [1, 2, 3, 4, 5].forEach(opt => {
         const card = document.getElementById(`card${opt}`);
         const lockBadge = document.getElementById(`lockBadge${opt}`);
         const btnReset = document.getElementById(`btnReset${opt}`);
         const inputs = card.querySelectorAll("input");
 
         if (activeOption === null) {
-          card.classList.remove("opacity-35", "pointer-events-none", "ring-1", ringMap[1], ringMap[2], ringMap[3], ringMap[4]);
+          card.classList.remove("opacity-35", "pointer-events-none", "ring-1", ringMap[1], ringMap[2], ringMap[3], ringMap[4], ringMap[5]);
           lockBadge.classList.add("hidden");
           btnReset.classList.add("hidden");
           inputs.forEach(inp => inp.disabled = false);
@@ -720,7 +788,7 @@
           inputs.forEach(inp => inp.disabled = isProcessing);
         } else {
           card.classList.add("opacity-35", "pointer-events-none");
-          card.classList.remove("ring-1", ringMap[1], ringMap[2], ringMap[3], ringMap[4]);
+          card.classList.remove("ring-1", ringMap[1], ringMap[2], ringMap[3], ringMap[4], ringMap[5]);
           lockBadge.textContent = `Terkunci (Opsi ${activeOption})`;
           lockBadge.classList.remove("hidden");
           btnReset.classList.add("hidden");
@@ -765,8 +833,15 @@
         const dl4 = document.getElementById("btnDownload4");
         dl4.classList.add("hidden"); dl4.disabled = true;
         document.getElementById("log4").classList.add("hidden");
-        document.getElementById("excelRuleStatus4").textContent = "Upload Excel Master untuk membaca aturan sebelumnya.";
+        document.getElementById("excelRuleStatus4").textContent = "Upload Excel Master untuk baca aturan.";
         state4.cables = []; state4.groupRows = []; state4.parsedMaster = null;
+      } else if (opt === 5) {
+        document.getElementById("kmzInput5").value = "";
+        document.getElementById("btnProcess5").disabled = true;
+        const dl5 = document.getElementById("btnDownload5");
+        dl5.classList.add("hidden"); dl5.disabled = true;
+        document.getElementById("log5").classList.add("hidden");
+        state5.cleanKmlText = ""; state5.zipInstance = null; state5.stats = null;
       }
 
       document.getElementById("previewBox").classList.add("hidden");
@@ -783,6 +858,7 @@
     document.getElementById("btnReset2").addEventListener("click", () => resetOption(2, true));
     document.getElementById("btnReset3").addEventListener("click", () => resetOption(3, true));
     document.getElementById("btnReset4").addEventListener("click", () => resetOption(4, true));
+    document.getElementById("btnReset5").addEventListener("click", () => resetOption(5, true));
 
     document.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !isProcessing) {
@@ -790,6 +866,7 @@
         else if (activeOption === 2 && !document.getElementById("btnProcess2").disabled) document.getElementById("btnProcess2").click();
         else if (activeOption === 3 && !document.getElementById("btnProcess3").disabled) document.getElementById("btnProcess3").click();
         else if (activeOption === 4 && !document.getElementById("btnProcess4").disabled) document.getElementById("btnProcess4").click();
+        else if (activeOption === 5 && !document.getElementById("btnProcess5").disabled) document.getElementById("btnProcess5").click();
       }
     });
 
@@ -1011,7 +1088,6 @@
           });
         }
 
-        // TAHAP 1: BENTUK PAKET RUAS SEJALUR (CO-LOCATION BUNDLES)
         const bundledSet = new Set();
         const rawBundles = [];
 
@@ -1037,7 +1113,6 @@
           rawBundles.push(bundleMembers);
         }
 
-        // TAHAP 2: PECAH SEARAH JIKA 1 PAKET RUAS MELEBIHI MAX KM
         const bundles = [];
         for (const bMembers of rawBundles) {
           const spanM = computeUniqueCorridorMeters(bMembers, cables);
@@ -1074,7 +1149,6 @@
           }
         }
 
-        // TAHAP 3: SAMBUNG UJUNG-KETEMU-UJUNG (TOPOLOGICAL CHAINING) HINGGA MAX KM
         const usedBundle = new Set();
         const clusters = [];
 
@@ -1119,7 +1193,6 @@
           clusters.push(activeCluster);
         }
 
-        // TAHAP 4: KONSOLIDASI KELOMPOK PENDEK (< MIN KM) KE KELOMPOK TETANGGA TERDEKAT
         if (minMeters > 0 && clusters.length > 1) {
           let mergedSomething = true;
           while (mergedSomething) {
@@ -1164,7 +1237,6 @@
         rawClustersByPool.push({ pool, clusters });
       }
 
-      // TAHAP 5: AUDIT KEUNIKAN MUTLAK (0% DUPLIKAT) & GENERATE TABEL BERBARIS
       const verifiedCableSet = new Set();
       const groupRows = [];
       let totalUniqueGroups = 0;
@@ -1422,7 +1494,7 @@
       }
 
       const xmlDoc = new DOMParser().parseFromString(kmlText, "text/xml");
-      return { baseName, zipInstance, kmlEntry, xmlDoc };
+      return { baseName, zipInstance, kmlEntry, xmlDoc, rawKmlText: kmlText };
     }
 
     function collectAllPlacemarks(rootEl) {
@@ -2308,7 +2380,6 @@
       let detectedMaxKm = null;
       let detectedMergeRegions = null;
 
-      // 1. Cek sheet Info_Ketentuan
       const infoSheetName = wb.SheetNames.find(n => /info|ketentuan/i.test(n));
       if (infoSheetName) {
         const infoRows = XLSX.utils.sheet_to_json(wb.Sheets[infoSheetName], { defval: "" });
@@ -2327,7 +2398,6 @@
         }
       }
 
-      // 2. Cek kolom di sheet Data_Segmen_Kabel
       for (const r of segRows) {
         if (detectedMinKm === null && r["Ketentuan Min (km)"] !== "" && !isNaN(parseFloat(r["Ketentuan Min (km)"]))) {
           detectedMinKm = parseFloat(r["Ketentuan Min (km)"]);
@@ -2339,7 +2409,6 @@
         if (detectedMinKm !== null && detectedMaxKm !== null) break;
       }
 
-      // 3. Fallback baca dari kolom "Ketentuan Jarak (km)" di sheet Pengelompokan
       if (detectedMinKm === null || detectedMaxKm === null) {
         const grpSheetName = wb.SheetNames.find(n => /kelompok/i.test(n));
         if (grpSheetName) {
@@ -2774,6 +2843,159 @@
         `${state4.fileName}_Master_Updated.xlsx`
       );
       resetOption(4, false);
+    });
+
+    // ==========================================
+    // PILIHAN 5: TIMESTAMP REMOVER (KMZ & KML CLEANER)
+    // ==========================================
+    const kmzInput5 = document.getElementById("kmzInput5");
+    const btnProcess5 = document.getElementById("btnProcess5");
+    const btnDownload5 = document.getElementById("btnDownload5");
+
+    kmzInput5.addEventListener("change", () => {
+      if (activeOption !== null && activeOption !== 5) return;
+      const hasFile = kmzInput5.files.length > 0;
+      if (hasFile) { activeOption = 5; syncLockUI(); }
+      btnProcess5.disabled = !hasFile;
+    });
+
+    btnProcess5.addEventListener("click", async () => {
+      const file = kmzInput5.files[0];
+      if (!file) return;
+
+      const tStart = performance.now();
+      isProcessing = true;
+      btnProcess5.disabled = true;
+      btnDownload5.classList.add("hidden");
+      syncLockUI();
+
+      openProcessingModal("KML / KMZ TIMESTAMP & TIMESPAN SANITIZER", [
+        "Membaca file KMZ / KML...",
+        "Memindai tag <TimeStamp>, <TimeSpan>, <gx:TimeStamp>, <gx:TimeSpan>...",
+        "Menghapus otomatis seluruh tag waktu dari struktur XML",
+        "Menyiapkan file CLEAN siap download"
+      ]);
+
+      try {
+        setStepVisual(1, "active");
+        updateModalProgress(20, "membaca arsip...");
+        await yieldFrame();
+
+        const isKmz = file.name.toLowerCase().endsWith(".kmz");
+        let kmlText = "";
+        let zipInstance = null;
+        let kmlEntry = "doc.kml";
+
+        if (isKmz) {
+          zipInstance = await JSZip.loadAsync(file);
+          const kmlKey = Object.keys(zipInstance.files).find(k => k.toLowerCase().endsWith(".kml"));
+          if (!kmlKey) throw new Error("File .kml tidak ditemukan di dalam arsip KMZ.");
+          kmlEntry = kmlKey;
+          kmlText = await zipInstance.files[kmlKey].async("string");
+        } else {
+          kmlText = await file.text();
+        }
+
+        if (abortRequested) throw new Error("Proses dibatalkan oleh pengguna.");
+
+        setStepVisual(1, "done");
+        setStepVisual(2, "active");
+        updateModalProgress(50, "menghitung tag waktu...");
+        await yieldFrame();
+
+        const reTimeStamp = /<TimeStamp\b[^>]*>[\s\S]*?<\/TimeStamp>|<TimeStamp\b[^>]*\/>/gi;
+        const reTimeSpan = /<TimeSpan\b[^>]*>[\s\S]*?<\/TimeSpan>|<TimeSpan\b[^>]*\/>/gi;
+        const reGxTimeStamp = /<gx:TimeStamp\b[^>]*>[\s\S]*?<\/gx:TimeStamp>|<gx:TimeStamp\b[^>]*\/>/gi;
+        const reGxTimeSpan = /<gx:TimeSpan\b[^>]*>[\s\S]*?<\/gx:TimeSpan>|<gx:TimeSpan\b[^>]*\/>/gi;
+
+        const countTimeStamp = (kmlText.match(reTimeStamp) || []).length;
+        const countTimeSpan = (kmlText.match(reTimeSpan) || []).length;
+        const countGxTimeStamp = (kmlText.match(reGxTimeStamp) || []).length;
+        const countGxTimeSpan = (kmlText.match(reGxTimeSpan) || []).length;
+        const totalRemoved = countTimeStamp + countTimeSpan + countGxTimeStamp + countGxTimeSpan;
+
+        setStepVisual(2, "done");
+        setStepVisual(3, "active");
+        updateModalProgress(80, `menghapus ${totalRemoved} tag waktu...`);
+        await yieldFrame();
+
+        // Hapus tag TimeStamp, TimeSpan, gx:TimeStamp, dan gx:TimeSpan (sesuai logika lama)
+        let cleanText = kmlText;
+        cleanText = cleanText.replace(reTimeStamp, "");
+        cleanText = cleanText.replace(reTimeSpan, "");
+        cleanText = cleanText.replace(reGxTimeStamp, "");
+        cleanText = cleanText.replace(reGxTimeSpan, "");
+
+        setStepVisual(3, "done");
+        setStepVisual(4, "active");
+        updateModalProgress(96, `${totalRemoved} tag waktu dibersihkan`);
+        await new Promise(r => setTimeout(r, 200));
+
+        setStepVisual(4, "done");
+        updateModalProgress(100, `CLEAN_${file.name} siap`);
+        await new Promise(r => setTimeout(r, 350));
+        closeProcessingModal();
+
+        document.getElementById("engineLatency").textContent = `Done (${Math.round(performance.now() - tStart)}ms)`;
+        updateTelemetry(
+          isKmz ? "KMZ Sanitizer" : "KML Sanitizer",
+          `${totalRemoved.toLocaleString("id-ID")} Tag Dihapus`,
+          `CLEAN_${file.name}`,
+          totalRemoved > 0 ? "100% Clean (No TimeSlider)" : "Sudah Bersih (0 Tag)"
+        );
+
+        state5.originalName = file.name;
+        state5.isKmz = isKmz;
+        state5.zipInstance = zipInstance;
+        state5.kmlEntry = kmlEntry;
+        state5.cleanKmlText = cleanText;
+        state5.stats = { countTimeStamp, countTimeSpan, countGxTimeStamp, countGxTimeSpan, totalRemoved };
+
+        setCardLog(5, `Selesai! ${totalRemoved.toLocaleString("id-ID")} tag waktu dihapus (${countTimeStamp} TimeStamp, ${countTimeSpan} TimeSpan, ${countGxTimeStamp} gx:TimeStamp, ${countGxTimeSpan} gx:TimeSpan). Siap download CLEAN_${file.name}.`);
+        btnDownload5.classList.remove("hidden");
+        btnDownload5.disabled = false;
+
+        renderPreviewTable(
+          "Preview Pilihan 5 — Ringkasan Pembersihan Tag Waktu (TimeStamp Remover)",
+          `File Output: CLEAN_${file.name} | Total ${totalRemoved.toLocaleString("id-ID")} tag waktu dihapus`,
+          ["Jenis Tag KML", "Jumlah Ditemukan & Dihapus", "Status Pembersihan", "Keterangan"],
+          [
+            ["<TimeStamp>...</TimeStamp>", countTimeStamp, "Dihapus (Clean)", "Tag titik waktu standar Google Earth"],
+            ["<TimeSpan>...</TimeSpan>", countTimeSpan, "Dihapus (Clean)", "Tag rentang waktu mulai–selesai"],
+            ["<gx:TimeStamp>...</gx:TimeStamp>", countGxTimeStamp, "Dihapus (Clean)", "Tag titik waktu ekstensi Google (gx)"],
+            ["<gx:TimeSpan>...</gx:TimeSpan>", countGxTimeSpan, "Dihapus (Clean)", "Tag rentang waktu ekstensi Google (gx)"],
+            ["TOTAL TAG WAKTU DIHAPUS", totalRemoved, "100% BERSIH", `Siap diunduh sebagai CLEAN_${file.name}`]
+          ]
+        );
+      } catch (err) {
+        closeProcessingModal();
+        setCardLog(5, err.message, true);
+      } finally {
+        isProcessing = false;
+        btnProcess5.disabled = false;
+        syncLockUI();
+      }
+    });
+
+    btnDownload5.addEventListener("click", async () => {
+      if (!state5.cleanKmlText) return;
+      const outFilename = `CLEAN_${state5.originalName}`;
+
+      if (state5.isKmz && state5.zipInstance) {
+        const outZip = new JSZip();
+        for (const [entryName, zipObj] of Object.entries(state5.zipInstance.files)) {
+          if (zipObj.dir) continue;
+          if (entryName === state5.kmlEntry) outZip.file(entryName, state5.cleanKmlText);
+          else outZip.file(entryName, await zipObj.async("uint8array"));
+        }
+        const blob = await outZip.generateAsync({ type: "blob", compression: "DEFLATE" });
+        triggerDownload(blob, outFilename);
+      } else {
+        const blob = new Blob([state5.cleanKmlText], { type: "application/vnd.google-earth.kml+xml" });
+        triggerDownload(blob, outFilename);
+      }
+
+      resetOption(5, false);
     });
   </script>
 </body>
