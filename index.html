@@ -99,7 +99,7 @@
         <div class="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.16em] text-amber-400/90 mb-1.5 flex flex-wrap items-center gap-2">
           <span>GIS TELECOM WORKFLOW</span>
           <span class="text-slate-600">•</span>
-          <span class="text-slate-400">CORRIDOR CO-LOCATION & PREVENTIVE GROUPING</span>
+          <span class="text-slate-400">HYBRID CORRIDOR CLUSTERING (SEPARATE / MERGED BY REGION)</span>
         </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
           FO Network — KMZ & Excel Processor
@@ -146,19 +146,8 @@
           <div>
             <h2 class="text-base font-bold text-white leading-snug">KMZ + Excel Kecamatan, Kode Unik & Kelompok</h2>
             <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-              Generate <code class="text-amber-300 font-mono">(KODE-UNIK)</code> di KMZ + Excel lengkap & tab <strong class="text-slate-200">Pengelompokan Ruas</strong>: <strong class="text-amber-300">BB</strong> & <strong class="text-teal-300">Distribusi</strong> dipisah, kabel sejalur digabung <strong class="text-slate-200">tanpa dobel jarak</strong>.
+              Generate <code class="text-amber-300 font-mono">(KODE-UNIK)</code> di KMZ + tab <strong class="text-slate-200">Pengelompokan Ruas</strong>: <strong class="text-amber-300">BB</strong> & <strong class="text-teal-300">Distribusi</strong> dipisah, kecuali wilayah yang diatur gabung (<strong class="text-emerald-300">Singaraja & Gianyar</strong>), tanpa dobel jarak rute.
             </p>
-          </div>
-
-          <!-- Contoh Format Penulisan Kabel -->
-          <div class="rounded-xl p-2.5 bg-amber-500/5 border border-amber-500/25 space-y-1">
-            <div class="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold">Format Nama Kabel KMZ</div>
-            <div class="px-2 py-1 rounded bg-[#070a10] border border-slate-800 font-mono text-[11px] text-white">
-              <span class="text-amber-300 font-bold">6C</span> Jl. Pantai Kuta <span class="text-teal-300 font-bold">(KT)</span>
-            </div>
-            <div class="text-[10px] text-slate-400 leading-snug">
-              <strong class="text-amber-300 font-mono">6C</strong>=Core • <strong class="text-teal-300 font-mono">(KT)</strong>=Kabel Tanam • <strong class="text-sky-300 font-mono">(KU)</strong>=Kabel Udara
-            </div>
           </div>
 
           <!-- Input 1: KMZ -->
@@ -181,9 +170,9 @@
               class="block w-full text-xs text-slate-300 truncate file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-400 file:text-slate-950 hover:file:bg-teal-300 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
           </div>
 
-          <!-- Input 3: Manual Jarak Min & Max Pengelompokan (KM) -->
-          <div class="gis-subbox rounded-xl p-3 space-y-2">
-            <div class="text-xs font-semibold text-amber-300">3. Ketentuan Rute Jalan per Kelompok (km)</div>
+          <!-- Input 3: Ketentuan Jarak Min & Max + Wilayah Gabung BB+DIST -->
+          <div class="gis-subbox rounded-xl p-3 space-y-2.5">
+            <div class="text-xs font-semibold text-amber-300">3. Ketentuan Rute & Wilayah Gabungan</div>
             <div class="grid grid-cols-2 gap-2">
               <div class="bg-[#070a10] border border-slate-800 rounded-lg p-2">
                 <label for="minKmInput1" class="block text-[10px] font-mono text-slate-400 mb-1">Minimal (km)</label>
@@ -202,9 +191,18 @@
                 </div>
               </div>
             </div>
-            <p class="text-[10px] text-slate-400 leading-snug">
-              Kabel sejalur di 1 ruas jalan (kategori sama) digabung tanpa dobel hitung jarak rute &amp; 0% duplikat.
-            </p>
+
+            <div class="bg-[#070a10] border border-emerald-500/30 rounded-lg p-2 space-y-1">
+              <label for="mergeRegionsInput1" class="block text-[10px] font-mono text-emerald-300 font-semibold">
+                Wilayah Gabung BB + Distribusi (1x Visit):
+              </label>
+              <input type="text" id="mergeRegionsInput1" value="Singaraja, Buleleng, Gianyar"
+                placeholder="Contoh: Singaraja, Buleleng, Gianyar"
+                class="w-full px-2 py-1 font-mono text-[11px] text-white bg-[#0c111b] border border-slate-700 rounded focus:outline-none focus:border-emerald-400" />
+              <p class="text-[10px] text-slate-400 leading-snug">
+                Wilayah di atas digabung BB + Distribusi (<code class="text-emerald-300">PM-GAB</code>); wilayah lain tetap dipisah (<code class="text-amber-300">PM-BB</code> & <code class="text-teal-300">PM-DIST</code>).
+              </p>
+            </div>
           </div>
 
           <label class="inline-flex items-start gap-2 text-[11px] text-slate-300 cursor-pointer select-none">
@@ -356,7 +354,7 @@
           <div>
             <h2 class="text-base font-bold text-white leading-snug">Update Kabel Baru (Lanjutan Pilihan 1)</h2>
             <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-              Urutan KMZ & ID lama tetap utuh; kabel baru yang sejalur dengan ruas lama otomatis <strong class="text-slate-200">bergabung ke kelompok ruas tersebut</strong> tanpa menambah jarak rute patroli.
+              Urutan KMZ & ID lama tetap utuh; aturan jarak Min–Max & wilayah gabung BB+Distribusi otomatis terbaca dari Excel Master sebelumnya.
             </p>
           </div>
 
@@ -381,9 +379,9 @@
               class="block w-full text-xs text-slate-300 truncate file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-400 file:text-slate-950 hover:file:bg-teal-300 cursor-pointer bg-[#0b0f17] border border-slate-800 rounded-lg" />
           </div>
 
-          <!-- Ketentuan Jarak Min & Max Terbaca dari Excel -->
-          <div class="rounded-xl p-2.5 bg-purple-500/10 border border-purple-500/30 space-y-1.5">
-            <div class="text-[11px] font-semibold text-purple-200">Ketentuan Rute (Terbaca dari Excel):</div>
+          <!-- Ketentuan Terbaca dari Excel -->
+          <div class="rounded-xl p-2.5 bg-purple-500/10 border border-purple-500/30 space-y-2">
+            <div class="text-[11px] font-semibold text-purple-200">Ketentuan (Terbaca dari Excel):</div>
             <div class="grid grid-cols-2 gap-2">
               <div class="flex items-center justify-between bg-[#070a10] border border-purple-400/30 rounded px-2 py-1">
                 <span class="text-[10px] font-mono text-slate-400">Min:</span>
@@ -402,8 +400,13 @@
                 </div>
               </div>
             </div>
+            <div class="bg-[#070a10] border border-purple-400/25 rounded px-2 py-1 space-y-0.5">
+              <label for="mergeRegionsInput4" class="block text-[9px] font-mono text-emerald-300">Wilayah Gabung BB + Distribusi:</label>
+              <input type="text" id="mergeRegionsInput4" value="Singaraja, Buleleng, Gianyar"
+                class="w-full font-mono text-[11px] text-white bg-transparent focus:outline-none" />
+            </div>
             <div id="excelRuleStatus4" class="text-[10px] font-mono text-slate-400">
-              Upload Excel Master untuk membaca aturan Min–Max km sebelumnya.
+              Upload Excel Master untuk membaca aturan sebelumnya.
             </div>
           </div>
 
@@ -469,7 +472,7 @@
             Tab 1: Data Segmen
           </button>
           <button id="btnTabPreview2" type="button" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
-            Tab 2: Pengelompokan (Ruas Sejalur)
+            Tab 2: Pengelompokan (Hybrid)
           </button>
         </div>
       </div>
@@ -554,7 +557,7 @@
               </li>
               <li id="stepItem3" class="flex items-start gap-2 text-slate-400">
                 <span class="step-icon shrink-0">○</span>
-                <span class="step-label">Deteksi kabel sejalur (tanpa dobel jarak) & sambungan ruas</span>
+                <span class="step-label">Deteksi kabel sejalur & aturan gabung wilayah</span>
               </li>
               <li id="stepItem4" class="flex items-start gap-2 text-slate-400">
                 <span class="step-icon shrink-0">○</span>
@@ -673,10 +676,10 @@
     let activeOption = null;
     let isProcessing = false;
 
-    const state1 = { fileName: "", zipInstance: null, kmlEntry: "doc.kml", xmlDoc: null, cables: [], groupRows: [], groupSummary: null, minKm: 2, maxKm: 8 };
+    const state1 = { fileName: "", zipInstance: null, kmlEntry: "doc.kml", xmlDoc: null, cables: [], groupRows: [], groupSummary: null, minKm: 2, maxKm: 8, mergeRegions: "Singaraja, Buleleng, Gianyar" };
     const state2 = { fileName: "", rowsRekapFolder: [], rowsRekapCore: [], rowsDetailKabel: [] };
     const state3 = { fileName: "", rowsAll: [] };
-    const state4 = { fileName: "", zipInstance: null, kmlEntry: "doc.kml", xmlDoc: null, cables: [], groupRows: [], groupSummary: null, minKm: 2, maxKm: 8, parsedMaster: null };
+    const state4 = { fileName: "", zipInstance: null, kmlEntry: "doc.kml", xmlDoc: null, cables: [], groupRows: [], groupSummary: null, minKm: 2, maxKm: 8, mergeRegions: "Singaraja, Buleleng, Gianyar", parsedMaster: null };
 
     const globalStatusBadge = document.getElementById("globalStatusBadge");
 
@@ -762,7 +765,7 @@
         const dl4 = document.getElementById("btnDownload4");
         dl4.classList.add("hidden"); dl4.disabled = true;
         document.getElementById("log4").classList.add("hidden");
-        document.getElementById("excelRuleStatus4").textContent = "Upload Excel Master untuk membaca aturan Min–Max km sebelumnya.";
+        document.getElementById("excelRuleStatus4").textContent = "Upload Excel Master untuk membaca aturan sebelumnya.";
         state4.cables = []; state4.groupRows = []; state4.parsedMaster = null;
       }
 
@@ -791,7 +794,7 @@
     });
 
     // ==========================================
-    // ENGINE SPASIAL: CO-LOCATION RUAS SEJALUR (TANPA DOBEL JARAK) + TOPOLOGICAL CHAINING
+    // ENGINE SPASIAL: CO-LOCATION RUAS SEJALUR + HYBRID REGION MERGE
     // ==========================================
     function fastDistMeters(p1, p2) {
       const R = 6371000;
@@ -857,15 +860,14 @@
 
     /**
      * Menghitung Panjang Rute Jalan (Corridor Span dalam meter) TANPA DOBEL JARAK
-     * menggunakan Spatial Hash Grid 25m. Jika 4 kabel sejajar di jalan 3 km,
-     * titik yang bertumpuk <= 25m hanya dihitung 1x sehingga rute jalan = 3.000m (3.0 km).
+     * menggunakan Spatial Hash Grid 25m.
      */
     function computeUniqueCorridorMeters(memberIndices, cables) {
       if (!memberIndices || memberIndices.length === 0) return 0;
       if (memberIndices.length === 1) return cables[memberIndices[0]].panjangMeter;
 
       const STEP_M = 25;
-      const CELL_DEG = 0.00025; // ~27 meter di ekuator
+      const CELL_DEG = 0.00025;
       const grid = new Map();
       let uniquePointCount = 0;
 
@@ -904,11 +906,6 @@
       return Math.max(maxSingleCable, estimatedMeters);
     }
 
-    /**
-     * Cek apakah 2 kabel berada di RUAS JALAN YANG SAMA (Sejalur / Co-Located)
-     * Kriteria: Minimal 45% titik sampel kabel yang lebih pendek (atau >= 6 titik / ~150m)
-     * berada dalam jarak <= 28 meter dari kabel pasangannya.
-     */
     function areCablesCoLocated(cA, cB, corridorWidthM = 28) {
       if (!bboxOverlap(cA.bbox, cB.bbox, 0.0004)) return false;
       const shorter = cA.fineSamplePts.length <= cB.fineSamplePts.length ? cA : cB;
@@ -959,41 +956,61 @@
     }
 
     /**
-     * PENGELOMPOKAN BERBASIS RUAS SEJALUR:
-     * 1. Pisah Backbone (BB, 4x/bln) & Distribusi (DIST, 2x/bln).
-     * 2. Tahap 1 (Co-Location Ruas): Kabel dengan kategori sama yang sejajar di 1 ruas jalan (<= 28m)
-     *    diikat jadi 1 Paket Ruas tanpa dobel hitung jarak jalan.
-     * 3. Tahap 2 (Split Searah > Max km): Jika 1 ruas panjang > Max km, dipecah searah ujung-ke-ujung.
-     * 4. Tahap 3 (Sambung Ujung-ketemu-Ujung <= 45m): Menyambungkan ruas berurutan sampai mendekati Max km.
-     * 5. Tahap 4 (Konsolidasi < Min km): Menggabungkan kelompok kecil (< Min km) ke kelompok terdekat (<= Max km).
-     * 6. Tahap 5 (Audit 0% Duplikat): Menjamin setiap line kabel hanya masuk 1 kelompok.
+     * PENGELOMPOKAN HYBRID BERBASIS RUAS SEJALUR:
+     * - Wilayah dalam daftar `mergeRegionsStr` (default: Singaraja, Buleleng, Gianyar) -> BB + Distribusi digabung jadi 1 (PM-GAB).
+     * - Wilayah lainnya -> BB (PM-BB) dan Distribusi (PM-DIST) dipisah.
+     * - Di kedua mode, kabel sejalur di 1 ruas jalan (<= 28m) digabung tanpa dobel hitung jarak rute & 0% duplikat.
      */
-    function buildPreventiveGroups(cables, minKmInput, maxKmInput, isExpansionMode = false) {
+    function buildPreventiveGroups(cables, minKmInput, maxKmInput, mergeRegionsStr = "Singaraja, Buleleng, Gianyar", isExpansionMode = false) {
       const maxKm = Math.max(0.5, Number(maxKmInput) || 8);
       const minKm = Math.min(Math.max(0, Number(minKmInput) || 0), maxKm);
       const maxMeters = maxKm * 1000;
       const minMeters = minKm * 1000;
-      const ENDPOINT_CHAIN_M = 45;     // toleransi sambungan ujung jalan / persimpangan
-      const MIN_MERGE_RADIUS_M = 5000; // batas jarak pencarian tetangga untuk memenuhi Min km
+      const ENDPOINT_CHAIN_M = 45;
+      const MIN_MERGE_RADIUS_M = 5000;
+
+      const mergeTokens = String(mergeRegionsStr || "")
+        .split(",")
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
+
+      function isMergedRegion(c) {
+        if (mergeTokens.length === 0) return false;
+        const adminStr = `${c.kotaKab || ""} ${c.kecamatan || ""}`.toLowerCase();
+        if (c.kotaKab && c.kotaKab !== "Luar Batas" && c.kotaKab !== "Tanpa Koordinat") {
+          return mergeTokens.some(tok => adminStr.includes(tok));
+        }
+        const fallbackStr = `${adminStr} ${c.folderPath || ""}`.toLowerCase();
+        return mergeTokens.some(tok => fallbackStr.includes(tok));
+      }
 
       const pools = [
-        { key: "BB", label: "Backbone", freq: 4, items: [] },
-        { key: "DIST", label: "Distribusi", freq: 2, items: [] }
+        { key: "BB", isMergedPool: false, items: [] },
+        { key: "DIST", isMergedPool: false, items: [] },
+        { key: "GAB", isMergedPool: true, items: [] }
       ];
 
       cables.forEach((c, idx) => {
         const isBB = c.jenisSegmen === "BB";
         c.kategoriPreventive = isBB ? "Backbone" : "Distribusi";
         c.frekuensiBulan = isBB ? 4 : 2;
-        if (isBB) pools[0].items.push(idx);
-        else pools[1].items.push(idx);
+        c.isMergedRegion = isMergedRegion(c);
+
+        if (c.isMergedRegion) {
+          pools[2].items.push(idx);
+        } else if (isBB) {
+          pools[0].items.push(idx);
+        } else {
+          pools[1].items.push(idx);
+        }
       });
 
-      const globalAssigned = new Set();
       const rawClustersByPool = [];
 
       for (const pool of pools) {
         const indices = [...pool.items];
+        if (indices.length === 0) continue;
+
         if (isExpansionMode) {
           indices.sort((a, b) => {
             const cA = cables[a], cB = cables[b];
@@ -1037,7 +1054,6 @@
           if (spanM <= maxMeters || bMembers.length <= 1) {
             bundles.push({ memberIndices: bMembers, corridorMeters: spanM });
           } else {
-            // Urutkan secara geografis dari satu ujung ke ujung lain (Barat->Timur atau Selatan->Utara)
             const lons = bMembers.map(idx => cables[idx].midPoint[0]);
             const lats = bMembers.map(idx => cables[idx].midPoint[1]);
             const useLon = (Math.max(...lons) - Math.min(...lons)) >= (Math.max(...lats) - Math.min(...lats));
@@ -1181,10 +1197,23 @@
           }
           if (cleanMembers.length === 0) continue;
 
+          const hasBB = cleanMembers.some(idx => cables[idx].jenisSegmen === "BB");
+          const hasDIST = cleanMembers.some(idx => cables[idx].jenisSegmen !== "BB");
+          const groupFreq = hasBB ? 4 : 2;
+
+          let groupCategoryLabel = "Distribusi";
+          if (pool.isMergedPool) {
+            if (hasBB && hasDIST) groupCategoryLabel = "Gabungan (BB + Distribusi)";
+            else if (hasBB) groupCategoryLabel = "Backbone (Wilayah Gabungan)";
+            else groupCategoryLabel = "Distribusi (Wilayah Gabungan)";
+          } else {
+            groupCategoryLabel = pool.key === "BB" ? "Backbone" : "Distribusi";
+          }
+
           const groupCode = `PM-${pool.key}-${String(groupSeq).padStart(3, "0")}`;
           groupSeq++;
           totalUniqueGroups++;
-          totalKunjunganBulan += pool.freq;
+          totalKunjunganBulan += groupFreq;
 
           const totalCableMetersGroup = cleanMembers.reduce((sum, idx) => sum + cables[idx].panjangMeter, 0);
           const finalCorridorMeters = computeUniqueCorridorMeters(cleanMembers, cables);
@@ -1207,7 +1236,7 @@
               kodeKelompok: groupCode,
               segmenId: m.segmenId,
               cakupanJalan: m.namaJalanBersih,
-              kategori: pool.label,
+              kategori: groupCategoryLabel,
               wilayah: `${m.kotaKab} - ${m.kecamatan}`,
               jumlahRuasKabel: 1,
               panjangPerKabelM: m.panjangMeter,
@@ -1216,7 +1245,7 @@
               ketentuanJarakLabel: ketentuanLabel,
               statusData: m.statusData || "EXISTING",
               oldGroupCode: m.oldGroupCode || "-",
-              jadwalBulan: pool.freq
+              jadwalBulan: groupFreq
             });
           });
         }
@@ -1235,7 +1264,8 @@
           totalRuteAllGroupsKm: Number(totalRuteAllGroupsKm.toFixed(2)),
           minKm,
           maxKm,
-          ketentuanLabel
+          ketentuanLabel,
+          mergeRegionsStr
         }
       };
     }
@@ -1557,7 +1587,7 @@
     const yieldFrame = () => new Promise(r => setTimeout(r, 0));
 
     // ==========================================
-    // PILIHAN 1: MASTER SETUP + PENGELOMPOKAN RUAS SEJALUR
+    // PILIHAN 1: MASTER SETUP + PENGELOMPOKAN HYBRID
     // ==========================================
     const kmzInput1 = document.getElementById("kmzInput1");
     const mapInput1 = document.getElementById("mapInput1");
@@ -1581,10 +1611,12 @@
 
       const maxKm = Math.max(0.5, parseFloat(document.getElementById("maxKmInput1").value) || 8);
       const minKm = Math.min(Math.max(0, parseFloat(document.getElementById("minKmInput1").value) || 0), maxKm);
+      const mergeRegions = document.getElementById("mergeRegionsInput1").value.trim() || "Singaraja, Buleleng, Gianyar";
       document.getElementById("minKmInput1").value = minKm;
       document.getElementById("maxKmInput1").value = maxKm;
       state1.minKm = minKm;
       state1.maxKm = maxKm;
+      state1.mergeRegions = mergeRegions;
 
       const tStart = performance.now();
       isProcessing = true;
@@ -1592,10 +1624,10 @@
       btnDownload1.classList.add("hidden");
       syncLockUI();
 
-      openProcessingModal("CORRIDOR CO-LOCATION & PREVENTIVE CLUSTERING", [
+      openProcessingModal("HYBRID CORRIDOR CLUSTERING (SEPARATE / MERGED)", [
         "File KMZ & Poligon Kecamatan Level 3 diverifikasi",
         "Parsing koordinat Google Earth & deteksi Core / KT / KU...",
-        `Menggabungkan kabel sejalur BB & Distribusi (Min ${minKm} – Max ${maxKm} km)`,
+        `Clustering ruas sejalur (Gabung BB+DIST di: ${mergeRegions})`,
         "Generate paket XLSX (Tab Berbaris) & KMZ siap unduh"
       ]);
 
@@ -1711,7 +1743,7 @@
         updateModalProgress(82, `clustering ruas sejalur (Min ${minKm} – Max ${maxKm} km)...`);
         await yieldFrame();
 
-        const { groupRows, summary } = buildPreventiveGroups(cables, minKm, maxKm, false);
+        const { groupRows, summary } = buildPreventiveGroups(cables, minKm, maxKm, mergeRegions, false);
 
         setStepVisual(3, "done");
         setStepVisual(4, "active");
@@ -1737,7 +1769,7 @@
         state1.cables = cables;
         state1.groupRows = groupRows;
         state1.groupSummary = summary;
-        setCardLog(1, `Selesai! ${summary.totalUniqueLines} kabel (${(totalMeterRunning / 1000).toFixed(1)} km) diringkas jadi ${summary.totalUniqueGroups} kelompok (total rute ${summary.totalRuteAllGroupsKm} km, tanpa dobel jarak). Kunjungan: ${rawKunjungan} → ${summary.totalKunjunganBulan}x/bln.`);
+        setCardLog(1, `Selesai! ${summary.totalUniqueLines} kabel (${(totalMeterRunning / 1000).toFixed(1)} km) jadi ${summary.totalUniqueGroups} kelompok (rute ${summary.totalRuteAllGroupsKm} km). Gabung BB+DIST aktif di: ${mergeRegions}.`);
         btnDownload1.classList.remove("hidden");
         btnDownload1.disabled = false;
 
@@ -1747,8 +1779,8 @@
           ["No", "Segmen ID", "Nama Jalan", "Kota/Kab", "Kecamatan", "Panjang (m)", "Jenis Kabel", "Core", "Kode Kelompok", "Rute Kel. (km)"],
           cables.map(c => [c.no, c.segmenId, c.namaJalanBersih, c.kotaKab, c.kecamatan, c.panjangMeter, c.jenisInstalasi || "-", c.jumlahCore || "-", c.kodeKelompok, c.estimasiRuteKelompokKm]),
           {
-            title: "Preview Pilihan 1 — Tab 2: Pengelompokan (Ruas Sejalur Tanpa Dobel Jarak)",
-            subtitle: `${summary.totalUniqueGroups} Kelompok Unik (${groupRows.length} baris kabel, 0 duplikat) | ${summary.ketentuanLabel}`,
+            title: "Preview Pilihan 1 — Tab 2: Pengelompokan (Hybrid: Pisah vs Gabung Wilayah)",
+            subtitle: `${summary.totalUniqueGroups} Kelompok Unik | Gabung BB+DIST: ${mergeRegions}`,
             headers: [
               "No",
               "Kode Kelompok",
@@ -1793,6 +1825,7 @@
       const summary = state1.groupSummary;
       const minKm = state1.minKm;
       const maxKm = state1.maxKm;
+      const mergeRegions = state1.mergeRegions;
       if (!cables.length) return;
 
       for (const item of cables) {
@@ -1829,6 +1862,7 @@
         "Jumlah Core": c.jumlahCore,
         "POP / Site": c.sitePop,
         "Kategori Preventive": c.kategoriPreventive,
+        "Mode Wilayah": c.isMergedRegion ? "Gabung BB + Distribusi" : "Pisah BB / Distribusi",
         "Kode Kelompok": c.kodeKelompok,
         "Estimasi Rute Jalan (km)": c.estimasiRuteKelompokKm,
         "Frekuensi / Bulan": c.frekuensiBulan,
@@ -1868,9 +1902,10 @@
       });
 
       const sheetInfo = [
-        { "Parameter": "Metode Pengelompokan", "Nilai": "Koridor Sejalur (Tanpa Dobel Jarak) — BB & Distribusi Terpisah", "Keterangan": "Kabel dengan kategori sama di 1 ruas jalan (<= 28m) digabung tanpa dobel hitung jarak rute jalan." },
-        { "Parameter": "Ketentuan Jarak Minimal (km)", "Nilai": minKm, "Keterangan": `Target minimal bentang rute jalan per kelompok adalah ${minKm} km (terbaca otomatis di Pilihan 4).` },
-        { "Parameter": "Ketentuan Jarak Maksimal (km)", "Nilai": maxKm, "Keterangan": `Batas maksimal bentang rute jalan per kelompok adalah ${maxKm} km (terbaca otomatis di Pilihan 4).` },
+        { "Parameter": "Metode Pengelompokan", "Nilai": "Hybrid Koridor Sejalur (Tanpa Dobel Jarak)", "Keterangan": "Kabel sejalur di 1 ruas jalan (<= 28m) digabung tanpa dobel hitung jarak rute jalan." },
+        { "Parameter": "Wilayah Gabung BB + Distribusi", "Nilai": mergeRegions, "Keterangan": "Di wilayah ini, Backbone & Distribusi digabung 1 kelompok (PM-GAB); wilayah lain dipisah (PM-BB & PM-DIST)." },
+        { "Parameter": "Ketentuan Jarak Minimal (km)", "Nilai": minKm, "Keterangan": `Target minimal bentang rute jalan per kelompok adalah ${minKm} km.` },
+        { "Parameter": "Ketentuan Jarak Maksimal (km)", "Nilai": maxKm, "Keterangan": `Batas maksimal bentang rute jalan per kelompok adalah ${maxKm} km.` },
         { "Parameter": "Validasi Keunikan Line Kabel", "Nilai": `${summary.totalUniqueLines} dari ${cables.length} Line Unik`, "Keterangan": "Dijamin 0 duplikat: setiap line kabel hanya masuk tepat ke 1 kelompok." },
         { "Parameter": "Total Kelompok Terbentuk", "Nilai": summary.totalUniqueGroups, "Keterangan": `Total ${summary.totalKunjunganBulan} kunjungan preventive per bulan (turun dari ${rawKunjungan} kunjungan).` }
       ];
@@ -2254,7 +2289,7 @@
     });
 
     // ==========================================
-    // PILIHAN 4: EKSPANSI KABEL BARU (AUTO-BACA MIN & MAX KM DARI EXCEL)
+    // PILIHAN 4: EKSPANSI KABEL BARU (AUTO-BACA ATURAN DARI EXCEL)
     // ==========================================
     const kmzInput4 = document.getElementById("kmzInput4");
     const excelInput4 = document.getElementById("excelInput4");
@@ -2271,6 +2306,7 @@
 
       let detectedMinKm = null;
       let detectedMaxKm = null;
+      let detectedMergeRegions = null;
 
       // 1. Cek sheet Info_Ketentuan
       const infoSheetName = wb.SheetNames.find(n => /info|ketentuan/i.test(n));
@@ -2278,10 +2314,15 @@
         const infoRows = XLSX.utils.sheet_to_json(wb.Sheets[infoSheetName], { defval: "" });
         for (const r of infoRows) {
           const param = String(r["Parameter"] || "");
-          const val = parseFloat(r["Nilai"]);
-          if (!isNaN(val)) {
-            if (/minimal/i.test(param)) detectedMinKm = val;
-            else if (/maksimal|jarak/i.test(param) && detectedMaxKm === null) detectedMaxKm = val;
+          const rawVal = r["Nilai"];
+          if (/wilayah\s*gabung/i.test(param) && rawVal !== "") {
+            detectedMergeRegions = String(rawVal).trim();
+          } else {
+            const val = parseFloat(rawVal);
+            if (!isNaN(val)) {
+              if (/minimal/i.test(param)) detectedMinKm = val;
+              else if (/maksimal|jarak/i.test(param) && detectedMaxKm === null) detectedMaxKm = val;
+            }
           }
         }
       }
@@ -2315,7 +2356,6 @@
         }
       }
 
-      // 4. Map Segmen ID -> data lama + nomor urut terakhir per prefix
       const existingById = new Map();
       const maxSeqByPrefix = {};
 
@@ -2339,7 +2379,7 @@
         }
       }
 
-      return { existingById, maxSeqByPrefix, detectedMinKm, detectedMaxKm, totalOldRows: existingById.size };
+      return { existingById, maxSeqByPrefix, detectedMinKm, detectedMaxKm, detectedMergeRegions, totalOldRows: existingById.size };
     }
 
     async function checkReady4() {
@@ -2367,11 +2407,12 @@
           state4.parsedMaster = parsedMaster;
           const minToUse = parsedMaster.detectedMinKm !== null ? parsedMaster.detectedMinKm : 2;
           const maxToUse = parsedMaster.detectedMaxKm !== null ? parsedMaster.detectedMaxKm : 8;
+          const mergeToUse = parsedMaster.detectedMergeRegions !== null ? parsedMaster.detectedMergeRegions : "Singaraja, Buleleng, Gianyar";
           document.getElementById("minKmInput4").value = minToUse;
           document.getElementById("maxKmInput4").value = maxToUse;
-          document.getElementById("excelRuleStatus4").innerHTML = (parsedMaster.detectedMaxKm !== null || parsedMaster.detectedMinKm !== null)
-            ? `✓ Terbaca dari Excel: <strong class="text-emerald-300">Minimal ${minToUse} km - Maksimal ${maxToUse} km</strong> (${parsedMaster.totalOldRows} ID lama)`
-            : `✓ ${parsedMaster.totalOldRows} ID lama terbaca (default <strong class="text-purple-200">Minimal 2 km - Maksimal 8 km</strong>)`;
+          document.getElementById("mergeRegionsInput4").value = mergeToUse;
+          document.getElementById("excelRuleStatus4").innerHTML =
+            `✓ Terbaca: <strong class="text-emerald-300">Min ${minToUse} – Max ${maxToUse} km</strong> | Gabung: <strong class="text-emerald-300">${escapeHtml(mergeToUse)}</strong> (${parsedMaster.totalOldRows} ID)`;
         } catch (err) {
           document.getElementById("excelRuleStatus4").textContent = "Gagal membaca Excel: " + err.message;
         }
@@ -2392,15 +2433,17 @@
 
       const maxKm = Math.max(0.5, parseFloat(document.getElementById("maxKmInput4").value) || 8);
       const minKm = Math.min(Math.max(0, parseFloat(document.getElementById("minKmInput4").value) || 0), maxKm);
+      const mergeRegions = document.getElementById("mergeRegionsInput4").value.trim() || "Singaraja, Buleleng, Gianyar";
       document.getElementById("minKmInput4").value = minKm;
       document.getElementById("maxKmInput4").value = maxKm;
       state4.minKm = minKm;
       state4.maxKm = maxKm;
+      state4.mergeRegions = mergeRegions;
 
-      openProcessingModal("INCREMENTAL EXPANSION & CORRIDOR CO-LOCATION", [
+      openProcessingModal("INCREMENTAL EXPANSION & HYBRID CORRIDOR CLUSTERING", [
         "Mencocokkan Excel Master & aturan Min–Max km",
         "Memisahkan kabel EXISTING vs kabel BARU (urutan KMZ tetap)...",
-        `Menggabungkan kabel sejalur BB & Distribusi (Min ${minKm} – Max ${maxKm} km)`,
+        `Clustering ruas sejalur (Gabung BB+DIST di: ${mergeRegions})`,
         "Generate KMZ & Excel Master terbaru siap unduh"
       ]);
 
@@ -2540,7 +2583,7 @@
         updateModalProgress(84, `clustering ruas sejalur (Min ${minKm} – Max ${maxKm} km)...`);
         await yieldFrame();
 
-        const { groupRows, summary } = buildPreventiveGroups(cables, minKm, maxKm, true);
+        const { groupRows, summary } = buildPreventiveGroups(cables, minKm, maxKm, mergeRegions, true);
 
         setStepVisual(3, "done");
         setStepVisual(4, "active");
@@ -2574,8 +2617,8 @@
           ["No", "Status", "Segmen ID", "Nama Jalan", "Panjang (m)", "Kelompok Lama", "Kelompok Baru", "Rute Kel. (km)", "Status Kelompok"],
           cables.map(c => [c.no, c.statusData, c.segmenId, c.namaJalanBersih, c.panjangMeter, c.oldGroupCode || "-", c.kodeKelompok, c.estimasiRuteKelompokKm, c.statusKelompok]),
           {
-            title: "Preview Pilihan 4 — Tab 2: Pengelompokan Terbaru (Ruas Sejalur Tanpa Dobel Jarak)",
-            subtitle: `${summary.totalUniqueGroups} Kelompok Unik (${groupRows.length} baris kabel, 0 duplikat) | ${summary.ketentuanLabel}`,
+            title: "Preview Pilihan 4 — Tab 2: Pengelompokan Terbaru (Hybrid)",
+            subtitle: `${summary.totalUniqueGroups} Kelompok Unik | Gabung BB+DIST: ${mergeRegions}`,
             headers: [
               "No",
               "Kode Kelompok",
@@ -2620,6 +2663,7 @@
       const summary = state4.groupSummary;
       const minKm = state4.minKm;
       const maxKm = state4.maxKm;
+      const mergeRegions = state4.mergeRegions;
       if (!cables.length) return;
 
       for (const item of cables) {
@@ -2660,6 +2704,7 @@
         "Jumlah Core": c.jumlahCore,
         "POP / Site": c.sitePop,
         "Kategori Preventive": c.kategoriPreventive,
+        "Mode Wilayah": c.isMergedRegion ? "Gabung BB + Distribusi" : "Pisah BB / Distribusi",
         "Kelompok Sebelumnya": c.oldGroupCode || "-",
         "Kode Kelompok": c.kodeKelompok,
         "Estimasi Rute Jalan (km)": c.estimasiRuteKelompokKm,
@@ -2704,7 +2749,8 @@
       });
 
       const sheetInfo = [
-        { "Parameter": "Metode Pengelompokan", "Nilai": "Koridor Sejalur (Tanpa Dobel Jarak) — BB & Distribusi Terpisah", "Keterangan": "Kabel dengan kategori sama di 1 ruas jalan (<= 28m) digabung tanpa dobel hitung jarak rute jalan." },
+        { "Parameter": "Metode Pengelompokan", "Nilai": "Hybrid Koridor Sejalur (Tanpa Dobel Jarak)", "Keterangan": "Kabel sejalur di 1 ruas jalan (<= 28m) digabung tanpa dobel hitung jarak rute jalan." },
+        { "Parameter": "Wilayah Gabung BB + Distribusi", "Nilai": mergeRegions, "Keterangan": "Di wilayah ini, Backbone & Distribusi digabung 1 kelompok (PM-GAB); wilayah lain dipisah (PM-BB & PM-DIST)." },
         { "Parameter": "Ketentuan Jarak Minimal (km)", "Nilai": minKm, "Keterangan": `Target minimal bentang rute jalan per kelompok adalah ${minKm} km.` },
         { "Parameter": "Ketentuan Jarak Maksimal (km)", "Nilai": maxKm, "Keterangan": `Batas maksimal bentang rute jalan per kelompok adalah ${maxKm} km.` },
         { "Parameter": "Validasi Keunikan Line Kabel", "Nilai": `${summary.totalUniqueLines} dari ${cables.length} Line Unik`, "Keterangan": "Dijamin 0 duplikat: setiap line kabel hanya masuk tepat ke 1 kelompok." },
