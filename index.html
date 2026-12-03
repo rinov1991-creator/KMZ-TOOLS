@@ -858,10 +858,6 @@
       return minD;
     }
 
-    /**
-     * Menghitung Panjang Rute Jalan (Corridor Span dalam meter) TANPA DOBEL JARAK
-     * menggunakan Spatial Hash Grid 25m.
-     */
     function computeUniqueCorridorMeters(memberIndices, cables) {
       if (!memberIndices || memberIndices.length === 0) return 0;
       if (memberIndices.length === 1) return cables[memberIndices[0]].panjangMeter;
@@ -955,12 +951,6 @@
       return minD;
     }
 
-    /**
-     * PENGELOMPOKAN HYBRID BERBASIS RUAS SEJALUR:
-     * - Wilayah dalam daftar `mergeRegionsStr` (default: Singaraja, Buleleng, Gianyar) -> BB + Distribusi digabung jadi 1 (PM-GAB).
-     * - Wilayah lainnya -> BB (PM-BB) dan Distribusi (PM-DIST) dipisah.
-     * - Di kedua mode, kabel sejalur di 1 ruas jalan (<= 28m) digabung tanpa dobel hitung jarak rute & 0% duplikat.
-     */
     function buildPreventiveGroups(cables, minKmInput, maxKmInput, mergeRegionsStr = "Singaraja, Buleleng, Gianyar", isExpansionMode = false) {
       const maxKm = Math.max(0.5, Number(maxKmInput) || 8);
       const minKm = Math.min(Math.max(0, Number(minKmInput) || 0), maxKm);
@@ -1238,6 +1228,8 @@
               cakupanJalan: m.namaJalanBersih,
               kategori: groupCategoryLabel,
               wilayah: `${m.kotaKab} - ${m.kecamatan}`,
+              jenisInstalasi: m.jenisInstalasi,
+              jumlahCore: m.jumlahCore,
               jumlahRuasKabel: 1,
               panjangPerKabelM: m.panjangMeter,
               totalPanjangKelompokM: totalCableMetersGroup,
@@ -1788,6 +1780,8 @@
               "Cakupan Ruas / Jalan",
               "Kategori",
               "Wilayah (Kota/Kab - Kec)",
+              "Kabel tanah / Kabel Udara",
+              "Jumlah Core",
               "Jumlah Ruas Kabel",
               "Panjang per Kabel (m)",
               "Total Panjang Kabel Kelompok (m)",
@@ -1801,6 +1795,8 @@
               g.cakupanJalan,
               g.kategori,
               g.wilayah,
+              g.jenisInstalasi || "-",
+              g.jumlahCore || "-",
               g.jumlahRuasKabel,
               g.panjangPerKabelM,
               g.totalPanjangKelompokM,
@@ -1879,6 +1875,8 @@
         "Cakupan Ruas / Jalan": g.cakupanJalan,
         "Kategori": g.kategori,
         "Wilayah (Kota/Kab - Kec)": g.wilayah,
+        "Kabel tanah / Kabel Udara": g.jenisInstalasi,
+        "Jumlah Core": g.jumlahCore,
         "Jumlah Ruas Kabel": g.jumlahRuasKabel,
         "Panjang per Kabel (m)": g.panjangPerKabelM,
         "Total Panjang Kabel Kelompok (m)": g.totalPanjangKelompokM,
@@ -1894,6 +1892,8 @@
         "Cakupan Ruas / Jalan": `Total ${summary.totalUniqueGroups} Kelompok Unik`,
         "Kategori": `Kunjungan: ${rawKunjungan} → ${summary.totalKunjunganBulan}x/bln`,
         "Wilayah (Kota/Kab - Kec)": "",
+        "Kabel tanah / Kabel Udara": "",
+        "Jumlah Core": "",
         "Jumlah Ruas Kabel": cables.length,
         "Panjang per Kabel (m)": totalMeterAll,
         "Total Panjang Kabel Kelompok (m)": totalMeterAll,
@@ -2626,6 +2626,8 @@
               "Cakupan Ruas / Jalan",
               "Kategori",
               "Wilayah (Kota/Kab - Kec)",
+              "Kabel tanah / Kabel Udara",
+              "Jumlah Core",
               "Jumlah Ruas Kabel",
               "Panjang per Kabel (m)",
               "Total Panjang Kabel Kelompok (m)",
@@ -2639,6 +2641,8 @@
               g.cakupanJalan,
               g.kategori,
               g.wilayah,
+              g.jenisInstalasi || "-",
+              g.jumlahCore || "-",
               g.jumlahRuasKabel,
               g.panjangPerKabelM,
               g.totalPanjangKelompokM,
@@ -2722,6 +2726,8 @@
         "Cakupan Ruas / Jalan": g.cakupanJalan,
         "Kategori": g.kategori,
         "Wilayah (Kota/Kab - Kec)": g.wilayah,
+        "Kabel tanah / Kabel Udara": g.jenisInstalasi,
+        "Jumlah Core": g.jumlahCore,
         "Jumlah Ruas Kabel": g.jumlahRuasKabel,
         "Panjang per Kabel (m)": g.panjangPerKabelM,
         "Total Panjang Kabel Kelompok (m)": g.totalPanjangKelompokM,
@@ -2739,6 +2745,8 @@
         "Cakupan Ruas / Jalan": `Total ${summary.totalUniqueGroups} Kelompok Unik`,
         "Kategori": `Total ${summary.totalKunjunganBulan} Kunjungan/Bln`,
         "Wilayah (Kota/Kab - Kec)": "",
+        "Kabel tanah / Kabel Udara": "",
+        "Jumlah Core": "",
         "Jumlah Ruas Kabel": cables.length,
         "Panjang per Kabel (m)": totalMeterAll,
         "Total Panjang Kabel Kelompok (m)": totalMeterAll,
